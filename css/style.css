@@ -1755,6 +1755,9 @@ footer{border-top:1px solid var(--hair);padding:30px 0}
 :is(.project,.next-case)[data-project="goalgazor"] .ph img{mix-blend-mode:multiply}
 
 /* ---- 12 · Try It Yourself: the live prototype inside the same .feature/.device chrome ---- */
-.feature--try .device .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.feature--try .try-link{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:14px;font-weight:500;color:#fff;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:3px;transition:border-color .3s ease,gap .3s var(--ease)}
-.feature--try .try-link:hover{border-color:#fff;gap:11px}
+
+/* Try It Yourself: closing CTA */
+.try-cta__body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;padding:72px 0 40px}
+.try-cta__body h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:16ch;margin:0}
+.try-cta__btn{padding:18px 32px;font-size:16px}
+.try-cta__btn:hover .arrow{transform:translate(3px,-3px)}
