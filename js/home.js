@@ -1,18 +1,11 @@
 (function () {
 'use strict';
 class Component extends DCLogic {
-  state = { tab: 'shipped', open: 0, copied: false };
+  state = { open: 0, copied: false };
   renderVals() {
-    const t = this.state.tab, o = this.state.open;
+    const o = this.state.open;
     const go = (i) => () => this.setState({ open: this.state.open === i ? -1 : i });
     return {
-      isShipped: t === 'shipped',
-      isLab: t === 'lab',
-      knX: t === 'shipped' ? '0%' : '100%',
-      shippedCls: t === 'shipped' ? 'on' : '',
-      labCls: t === 'lab' ? 'on' : '',
-      caption: t === 'shipped' ? 'Two case studies and one AI build, with the decisions behind them.' : 'Lab: three builds made with AI. Each will get its own repository and a write-up of how it was made.',
-      flip: () => this.setState({ tab: t === 'shipped' ? 'lab' : 'shipped' }),
       open0: o === 0, open1: o === 1, open2: o === 2, open3: o === 3,
       cls0: o === 0 ? 'o' : '', cls1: o === 1 ? 'o' : '', cls2: o === 2 ? 'o' : '', cls3: o === 3 ? 'o' : '',
       go0: go(0), go1: go(1), go2: go(2), go3: go(3),
@@ -25,8 +18,7 @@ class Component extends DCLogic {
     };
   }
 }
-var app = DC.mount(Component, { init: function () { return location.hash === '#lab' ? { tab: 'lab' } : {}; } });
-window.addEventListener('hashchange', function () { if (location.hash === '#lab') app.comp.setState({ tab: 'lab' }); else if (location.hash === '#work') app.comp.setState({ tab: 'shipped' }); });
+DC.mount(Component);
 
 /* mobile drawer menu */
 (function () {

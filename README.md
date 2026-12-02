@@ -21,4 +21,3 @@ One layout for every screen: the pages switch between the desktop and mobile lay
 with CSS custom properties and `.only-d` / `.only-m` blocks (see `css/base.css`).
 
 Case-study slides: arrow keys, the Back / Next buttons, the dots, or a swipe. `#5` in the URL opens slide 5.
-The home page opens the Lab tab with `#lab`.
