@@ -68,7 +68,8 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 @media (prefers-reduced-transparency:reduce){.topnav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* animated logo: the hand waves, the greeting slides in, the name follows */
-.brand{display:inline-block;font-weight:600;letter-spacing:-.01em;white-space:nowrap;color:#0B0D12}
+.brand{display:inline-flex;align-items:baseline;gap:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;color:#0B0D12}
+.brand-exp{font-weight:400;color:#6A7080}
 .topnav .bt{white-space:nowrap}
 @media (max-width:599px){.nav-exp{display:none}}
 @media (max-width:380px){.topnav{font-size:14px!important;padding-left:14px!important;padding-right:14px!important}.topnav .bt{padding:8px 12px!important}}
