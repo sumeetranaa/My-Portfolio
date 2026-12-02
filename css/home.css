@@ -33,7 +33,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cv:hover img{transform:scale(1.05)}
 .tile{border-radius:28px;background:#F3F5F9;border:1px solid #E1E5EE;transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .45s}
 .tile:hover{transform:translateY(-6px);border-color:#2F5BFF;box-shadow:0 24px 50px rgba(20,40,120,.14)}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:24px;align-items:stretch}
 .arr{display:inline-block;transition:transform .3s}
+.usep{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 16px;border-radius:999px;background:#2F5BFF;color:#fff;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 16px rgba(47,91,255,.25);transition:transform .25s cubic-bezier(.3,1.5,.4,1),box-shadow .3s}
+.usep:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(47,91,255,.35)}
+.usep:hover .arr,.usep:focus-visible .arr{transform:translate(3px,-3px)}
 .cv:hover .arr,.tile:hover .arr{transform:translate(4px,-4px)}
 .ul{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0 1px;transition:background-size .35s}
 .ul:hover{background-size:100% 1px}
@@ -57,8 +61,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bt:hover{transform:translateY(-2px)}
 .bt:active{transform:scale(.96)}
 
-:root{--NAVH:76px;--AB:88px;--ABT:26px;--AG-r:40px 64px;--AT:440px;--CAPA-r:right;--CARDB:560px;--CARDH:480px;--CARDP-r:28px 32px 32px;--CARDT:26px;--CG:48px;--CM:24px;--CP-r:64px 40px 32px;--CT:64px;--DETML:252px;--EM:22px;--GRS:20px;--H1:72px;--HEROP-r:48px 48px 24px;--LABT:28px;--LBM:32px;--NAVG-r:32px;--NAVP-r:24px 48px;--PAD:48px;--PW:220px;--SEC:44px;--SECB:120px;--SUBM:32px;--SUBS:20px;--TGW-r:340px;--TILEB:360px;--TILEH:420px;--TILEP-r:32px;--TLM:48px;--TOGP-r:40px 48px 40px;--WKB:120px;--XB:420px;--XM:48px;--XP-r:32px 8px;--XT:26px;--YW-r:220px}
-@media (max-width:899px){:root{--NAVH:64px;--AB:56px;--ABT:21px;--AG-r:28px;--AT:280px;--CAPA-r:left;--CARDB:300px;--CARDH:240px;--CARDP-r:20px;--CARDT:22px;--CG:32px;--CM:12px;--CP-r:40px 24px 24px;--CT:40px;--DETML:0px;--EM:17px;--GRS:17px;--H1:34px;--HEROP-r:28px 20px 8px;--LABT:24px;--LBM:20px;--NAVG-r:16px;--NAVP-r:16px 20px;--PAD:20px;--PW:120px;--SEC:30px;--SECB:72px;--SUBM:20px;--SUBS:17px;--TGW-r:100%;--TILEB:300px;--TILEH:320px;--TILEP-r:24px;--TLM:32px;--TOGP-r:28px 20px 24px;--WKB:72px;--XB:240px;--XM:28px;--XP-r:24px 0;--XT:22px;--YW-r:100%}}
+:root{--CARDX:32px;--NAVH:76px;--AB:88px;--ABT:26px;--AG-r:40px 64px;--AT:440px;--CAPA-r:right;--CARDB:560px;--CARDH:480px;--CARDP-r:28px 32px 32px;--CARDT:26px;--CG:48px;--CM:24px;--CP-r:64px 40px 32px;--CT:64px;--DETML:252px;--EM:22px;--GRS:20px;--H1:72px;--HEROP-r:48px 48px 24px;--LABT:28px;--LBM:32px;--NAVG-r:32px;--NAVP-r:24px 48px;--PAD:48px;--PW:220px;--SEC:44px;--SECB:120px;--SUBM:32px;--SUBS:20px;--TGW-r:340px;--TILEB:360px;--TILEH:420px;--TILEP-r:32px;--TLM:48px;--TOGP-r:40px 48px 40px;--WKB:120px;--XB:420px;--XM:48px;--XP-r:32px 8px;--XT:26px;--YW-r:220px}
+@media (max-width:899px){:root{--CARDX:20px;--NAVH:64px;--AB:56px;--ABT:21px;--AG-r:28px;--AT:280px;--CAPA-r:left;--CARDB:300px;--CARDH:240px;--CARDP-r:20px;--CARDT:22px;--CG:32px;--CM:12px;--CP-r:40px 24px 24px;--CT:40px;--DETML:0px;--EM:17px;--GRS:17px;--H1:34px;--HEROP-r:28px 20px 8px;--LABT:24px;--LBM:20px;--NAVG-r:16px;--NAVP-r:16px 20px;--PAD:20px;--PW:120px;--SEC:30px;--SECB:72px;--SUBM:20px;--SUBS:17px;--TGW-r:100%;--TILEB:300px;--TILEH:320px;--TILEP-r:24px;--TLM:32px;--TOGP-r:28px 20px 24px;--WKB:72px;--XB:240px;--XM:28px;--XP-r:24px 0;--XT:22px;--YW-r:100%}}
 @media (max-width:899px){.nav-about{display:none}}
 
 /* fixed top bar with a frosted-glass background */
