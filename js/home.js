@@ -4,11 +4,8 @@ class Component extends DCLogic {
   state = { tab: 'shipped', open: 0, copied: false };
   renderVals() {
     const t = this.state.tab, o = this.state.open;
-    const h = new Date().getHours();
-    const greeting = h < 5 ? 'Hi' : 'Hi';
     const go = (i) => () => this.setState({ open: this.state.open === i ? -1 : i });
     return {
-      greeting,
       isShipped: t === 'shipped',
       isLab: t === 'lab',
       knX: t === 'shipped' ? '0%' : '100%',
@@ -30,4 +27,37 @@ class Component extends DCLogic {
 }
 var app = DC.mount(Component, { init: function () { return location.hash === '#lab' ? { tab: 'lab' } : {}; } });
 window.addEventListener('hashchange', function () { if (location.hash === '#lab') app.comp.setState({ tab: 'lab' }); else if (location.hash === '#work') app.comp.setState({ tab: 'shipped' }); });
+
+/* mobile drawer menu */
+(function () {
+  var root = document.documentElement, burger = document.querySelector('.nav-burger'), drawer = document.getElementById('drawer'), page = document.querySelector('.page');
+  if (!burger || !drawer) return;
+  var closeBtn = drawer.querySelector('.drawer-x');
+  function isOpen() { return root.classList.contains('menu-open'); }
+  function open() {
+    root.classList.add('menu-open'); burger.setAttribute('aria-expanded', 'true');
+    if (page) page.inert = true;
+    setTimeout(function () { closeBtn.focus(); }, 30);
+  }
+  function close(refocus) {
+    root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false');
+    if (page) page.inert = false;
+    if (refocus) burger.focus();
+  }
+  burger.addEventListener('click', function () { isOpen() ? close(true) : open(); });
+  closeBtn.addEventListener('click', function () { close(true); });
+  document.querySelector('[data-scrim]').addEventListener('click', function () { close(true); });
+  drawer.addEventListener('click', function (e) { if (e.target.closest('a')) close(false); });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+    if (e.key === 'Tab') {
+      var f = drawer.querySelectorAll('button, a[href]'); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 900 && isOpen()) close(false); });
+})();
 })();

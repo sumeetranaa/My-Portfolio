@@ -36,12 +36,24 @@
     function updateMore() {
       var area = document.querySelector('.area'), sl = document.querySelector('.sl.on');
       if (!area || !sl) return;
+      /* a slide that scrolls (phones) must be reachable by keyboard */
+      var scrolls = window.innerWidth < 900 && sl.scrollHeight - sl.clientHeight > 2;
+      if (scrolls) sl.setAttribute('tabindex', '0'); else sl.removeAttribute('tabindex');
       var more = sl.scrollHeight - sl.scrollTop - sl.clientHeight > 12;
       if (area.classList.contains('more') !== more) area.classList.toggle('more', more);
     }
 
+    /* wide screens: scale the 1440 x 764 slide stage to fit the space between the two bars */
+    function fit() {
+      var a = document.querySelector('.area');
+      if (!a) return;
+      var s = window.innerWidth >= 900 ? Math.min(a.clientWidth / 1440, a.clientHeight / 764, 1.2) : 1;
+      document.documentElement.style.setProperty('--s', s.toFixed(4));
+    }
+
     return {
       init: function () {
+        fit();
         var h = parseInt((location.hash || '').slice(1), 10);
         var deck = document.querySelector('.deck');
         if (deck) deck.classList.add('no-anim');
@@ -73,6 +85,7 @@
       },
       ready: function (handle) {
         setupSwipe();
+        fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
         document.querySelector('.track').addEventListener('scroll', updateMore, true);
         window.addEventListener('resize', updateMore);
         window.addEventListener('load', updateMore);
