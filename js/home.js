@@ -11,7 +11,7 @@ class Component extends DCLogic {
       knX: t === 'shipped' ? '0%' : '100%',
       shippedCls: t === 'shipped' ? 'on' : '',
       labCls: t === 'lab' ? 'on' : '',
-      caption: t === 'shipped' ? 'Two case studies, with the decisions behind them.' : 'Lab: continuous testing of what AI can and cannot do in design work, re-run as models change.',
+      caption: t === 'shipped' ? 'Two case studies, with the decisions behind them.' : 'Lab: three builds made with AI. Each will get its own repository and a write-up of how it was made.',
       flip: () => this.setState({ tab: t === 'shipped' ? 'lab' : 'shipped' }),
       open0: o === 0, open1: o === 1, open2: o === 2, open3: o === 3,
       cls0: o === 0 ? 'o' : '', cls1: o === 1 ? 'o' : '', cls2: o === 2 ? 'o' : '', cls3: o === 3 ? 'o' : '',
