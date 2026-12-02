@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runway · a cash-runway simulator for small teams · Sumeet Rana</title>
+<meta name="description" content="Drag hiring, pricing and churn and watch the cash runway redraw live, with the exact cut or growth needed to reach 18 months.">
+<link rel="stylesheet" href="../lab.css">
+<style>
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.ctl{display:grid;gap:16px}
+.ctl .r{display:grid;gap:4px}
+.ctl .r label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.ctl .r output{font-family:'Geist Mono',monospace;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:28px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.pre .btn{min-height:40px;font-size:14px;padding:0 14px}
+.pre .btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;margin-bottom:8px}
+.big{font-size:clamp(44px,7vw,76px);line-height:1;letter-spacing:-.04em;font-weight:500;font-variant-numeric:tabular-nums}
+.big small{font-size:.34em;letter-spacing:0;color:var(--mut);font-weight:400;margin-left:8px}
+.pill{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.pill.ok{background:#E8F6EF;color:#0b6b40}.pill.warn{background:#FFF3D6;color:#8a5a00}.pill.bad{background:#FCE9E6;color:#9b2a1d}
+.chart{position:relative;margin-top:10px}
+svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.axis text{font-family:'Geist Mono',monospace;font-size:11px;fill:#6b7385}
+.grid-l{stroke:#EEF0F5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:8px 2px 0}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.insp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+@media (max-width:640px){.insp{grid-template-columns:1fr 1fr}}
+.insp div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.insp b{display:block;font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fix{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.fix{grid-template-columns:1fr}}
+.fix .card b{font-size:24px;letter-spacing:-.02em;display:block}
+.assume{margin-top:28px}
+.assume ul{margin:8px 0 0;padding-left:20px;color:#2b3140}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="back" href="../../index.html">← Sumeet Rana</a>
+  <span class="tag">Lab · prototype</span>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="mono">Lab project 02 · Fintech</div>
+  <h1>Runway. How long does the cash last if you change one thing?</h1>
+  <p class="lede">A cash-runway simulator for a small software company. Drag hiring, pricing, growth or churn and the next 36 months redraw instantly, with the exact cost cut or growth rate that would get you to 18 months. All numbers are made-up defaults you can change.</p>
+
+  <div class="grid">
+    <section class="card soft" aria-label="Assumptions">
+      <h2>Your plan</h2>
+      <div class="pre" role="group" aria-label="Start from a preset">
+        <button class="btn" data-p="steady" aria-pressed="true">Steady seed</button>
+        <button class="btn" data-p="hire" aria-pressed="false">Hire fast</button>
+        <button class="btn" data-p="lean" aria-pressed="false">Go lean</button>
+      </div>
+      <div class="ctl" id="ctl"></div>
+    </section>
+
+    <section aria-label="Result">
+      <div class="hero">
+        <div><span class="mono">Cash lasts</span><div class="big" id="rw" aria-live="polite">–</div></div>
+        <div><span class="pill" id="pill"></span><p id="sub" style="margin:8px 0 0;color:var(--mut);max-width:44ch"></p></div>
+      </div>
+
+      <div class="chart" id="chart">
+        <svg id="svg" viewBox="0 0 900 380" role="img" aria-labelledby="svgt"><title id="svgt">Projected cash balance over 36 months for your plan and two growth scenarios</title></svg>
+      </div>
+      <div class="legend">
+        <span><i style="border-color:#2F5BFF"></i>Your plan</span>
+        <span><i style="border-color:#9aa1b2;border-top-style:dashed"></i>Growth 3 points lower / higher</span>
+        <span><i style="border-color:#C93A2B"></i>Below zero</span>
+      </div>
+
+      <div class="insp" aria-live="polite">
+        <div><span class="mono">Month</span><b id="im">0</b></div>
+        <div><span class="mono">Cash</span><b id="ic">–</b></div>
+        <div><span class="mono">Revenue / mo</span><b id="ir">–</b></div>
+        <div><span class="mono">Net burn / mo</span><b id="ib">–</b></div>
+      </div>
+      <label style="display:block;margin-top:10px;font-size:14px;color:var(--mut)">Inspect month
+        <input id="inspect" type="range" min="0" max="36" value="0" aria-label="Inspect month"></label>
+
+      <div class="fix" id="fix"></div>
+    </section>
+  </div>
+
+  <section class="assume note">
+    <b>How it works, and what is assumed.</b>
+    <ul>
+      <li>Each month: revenue = recurring revenue × gross margin; costs = team × cost per head + other costs. Recurring revenue changes by growth minus churn.</li>
+      <li>A price change applies in month 3. The extra churn it causes is an <b>assumption you set</b>; real elasticity varies a lot, so treat that slider as a what-if, not a forecast.</li>
+      <li>The dashed lines move growth by 3 points either way to show how fragile the result is. It is not a statistical interval.</li>
+      <li>This is a planning toy with invented defaults. It is not financial advice.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var M=36;
+  var DEF={cash:600000,mrr:35000,g:8,c:2,gm:80,team:7,head:8000,other:12000,hire:0,price:0,sens:1};
+  var PRESETS={steady:{},hire:{team:9,hire:3,g:10,c:2},lean:{team:5,other:8000,g:6,c:1.5}};
+  var FIELDS=[
+    ['cash','Cash in bank',50000,2000000,10000,function(v){return '$'+k(v)}],
+    ['mrr','Recurring revenue / mo',0,200000,1000,function(v){return '$'+k(v)}],
+    ['g','New growth / mo',0,20,0.5,function(v){return v+'%'}],
+    ['c','Churn / mo',0,10,0.5,function(v){return v+'%'}],
+    ['gm','Gross margin',30,95,1,function(v){return v+'%'}],
+    ['team','Team size',1,30,1,function(v){return v+' people'}],
+    ['head','Cost per person / mo',3000,20000,500,function(v){return '$'+k(v)}],
+    ['other','Other costs / mo',0,60000,1000,function(v){return '$'+k(v)}],
+    ['hire','Hire one person every',0,12,1,function(v){return v?v+' months':'never'}],
+    ['price','Price change in month 3',-20,30,1,function(v){return (v>0?'+':'')+v+'%'}],
+    ['sens','Extra churn per +10% price',0,3,0.25,function(v){return v+' pts (assumption)'}]
+  ];
+  function k(v){v=Math.round(v);var a=Math.abs(v);return (v<0?'−':'')+(a>=1e6?(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':a>=1e3?(a/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k':a)}
+  var P=Object.assign({},DEF);
+
+  /* the model */
+  function sim(p,gShift,costMul){
+    var cash=[p.cash],mrr=[p.mrr],net=[0],m=p.mrr,c=p.cash,out=null;
+    for(var t=0;t<M;t++){
+      var ch=p.c+(t>=3&&p.price>0?p.price*p.sens/10:0), g=Math.max(0,p.g+gShift)-ch;
+      if(t===3)m*=1+p.price/100;
+      m=Math.max(0,m*(1+g/100));
+      var heads=p.team+(p.hire?Math.floor(t/p.hire):0);
+      var cost=(heads*p.head+p.other)*(costMul||1);
+      var n=m*p.gm/100-cost;
+      c+=n; cash.push(c); mrr.push(m); net.push(n);
+      if(out===null&&c<0){var pc=cash[t];out=t+pc/(pc-c)}
+    }
+    return {cash:cash,mrr:mrr,net:net,out:out};
+  }
+  function solveCost(p,target){var lo=0,hi=1,i;if(runway(sim(p,0,1))>=target)return 0;for(i=0;i<40;i++){var mid=(lo+hi)/2;(runway(sim(p,0,1-mid))>=target)?hi=mid:lo=mid;}return hi;}
+  function solveG(p,target){if(runway(sim(p,0,1))>=target)return 0;var lo=0,hi=40;for(var i=0;i<40;i++){var mid=(lo+hi)/2;(runway(sim(p,mid,1))>=target)?hi=mid:lo=mid;}return hi>=39.9?null:hi}
+  function runway(s){return s.out===null?Infinity:s.out}
+
+  /* controls */
+  var ctl=$('ctl'),outs={},ins={};
+  FIELDS.forEach(function(f){
+    var d=document.createElement('div');d.className='r';
+    d.innerHTML='<label for="f_'+f[0]+'">'+f[1]+'<output id="o_'+f[0]+'"></output></label><input id="f_'+f[0]+'" type="range" min="'+f[2]+'" max="'+f[3]+'" step="'+f[4]+'">';
+    ctl.appendChild(d); ins[f[0]]=d.querySelector('input'); outs[f[0]]=d.querySelector('output');
+    ins[f[0]].addEventListener('input',function(){P[f[0]]=+this.value;preset(null);update()});
+  });
+  function syncCtl(){FIELDS.forEach(function(f){ins[f[0]].value=P[f[0]];outs[f[0]].textContent=f[5](P[f[0]])})}
+  function preset(name){document.querySelectorAll('.pre .btn').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p===name)})}
+  document.querySelectorAll('.pre .btn').forEach(function(b){b.onclick=function(){P=Object.assign({},DEF,PRESETS[b.dataset.p]);preset(b.dataset.p);syncCtl();update()}});
+
+  /* chart */
+  var svg=$('svg'),X0=56,X1=880,Y0=20,Y1=340,NS='http://www.w3.org/2000/svg';
+  var shown=null,target=null,anim=null,insp=0;
+  function el(n,a,parent){var e=document.createElementNS(NS,n);for(var q in a)e.setAttribute(q,a[q]);(parent||svg).appendChild(e);return e}
+  function scale(ds){
+    var lo=0,hi=0;ds.forEach(function(d){d.cash.forEach(function(v){if(v<lo)lo=v;if(v>hi)hi=v})});
+    if(hi===lo)hi=1; var pad=(hi-lo)*.08; lo-=lo<0?pad:0; hi+=pad;
+    return {lo:lo,hi:hi,x:function(i){return X0+(X1-X0)*i/M},y:function(v){return Y1-(Y1-Y0)*(v-lo)/(hi-lo)}};
+  }
+  function draw(ds,sel){
+    while(svg.childNodes.length>1)svg.removeChild(svg.lastChild);
+    var s=scale(ds), main=ds[0];
+    var ax=el('g',{'class':'axis'});
+    var step=niceStep((s.hi-s.lo)/5);
+    for(var v=Math.ceil(s.lo/step)*step;v<=s.hi;v+=step){
+      el('line',{x1:X0,x2:X1,y1:s.y(v),y2:s.y(v),'class':'grid-l',stroke:v===0?'#0B0D12':'#EEF0F5','stroke-width':v===0?1.2:1},ax);
+      var t=el('text',{x:X0-8,y:s.y(v)+4,'text-anchor':'end'},ax);t.textContent=(v<0?'−':'')+'$'+k(Math.abs(v));
+    }
+    for(var i=0;i<=M;i+=6){var t2=el('text',{x:s.x(i),y:Y1+22,'text-anchor':'middle'},ax);t2.textContent='M'+i}
+    /* band between the two scenarios */
+    var lowD=ds[1].cash,hiD=ds[2].cash,pts=[];
+    for(i=0;i<=M;i++)pts.push(s.x(i)+','+s.y(hiD[i]));
+    for(i=M;i>=0;i--)pts.push(s.x(i)+','+s.y(lowD[i]));
+    el('polygon',{points:pts.join(' '),fill:'#2F5BFF','fill-opacity':.07});
+    [ds[1],ds[2]].forEach(function(d){el('path',{d:path(d.cash,s),fill:'none',stroke:'#9aa1b2','stroke-width':1.5,'stroke-dasharray':'5 5'})});
+    /* main line, split into above / below zero */
+    var seg='',red='',zero=s.y(0);
+    el('path',{d:path(main.cash,s),fill:'none',stroke:'#2F5BFF','stroke-width':3.5,'stroke-linejoin':'round','stroke-linecap':'round',id:'mainpath'});
+    el('clipPath',{id:'below'}).appendChild(Object.assign(document.createElementNS(NS,'rect'),{}));
+    var cp=svg.lastChild.firstChild;cp.setAttribute('x',X0);cp.setAttribute('y',Math.min(zero,Y1));cp.setAttribute('width',X1-X0);cp.setAttribute('height',Math.max(0,Y1-zero+60));
+    el('path',{d:path(main.cash,s),fill:'none',stroke:'#C93A2B','stroke-width':3.5,'stroke-linejoin':'round','clip-path':'url(#below)'});
+    /* cash-out marker */
+    if(main.out!==null){var cx=s.x(main.out);el('line',{x1:cx,x2:cx,y1:Y0,y2:Y1,stroke:'#C93A2B','stroke-dasharray':'3 4'});
+      var tt=el('text',{x:cx-8,y:Y0+12,'text-anchor':cx>600?'end':'start',fill:'#9b2a1d','font-size':12,'font-weight':600,'font-family':'Onest'});tt.textContent='Cash runs out ~month '+main.out.toFixed(1);
+      if(cx<=600)tt.setAttribute('x',cx+8)}
+    /* inspector */
+    var ix=s.x(sel);el('line',{x1:ix,x2:ix,y1:Y0,y2:Y1,stroke:'#0B0D12','stroke-width':1,opacity:.5});
+    el('circle',{cx:ix,cy:s.y(main.cash[sel]),r:6,fill:'#fff',stroke:main.cash[sel]<0?'#C93A2B':'#2F5BFF','stroke-width':3});
+    el('rect',{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:'transparent',id:'hit'});
+    var hit=$('hit');
+    function fromEvt(e){var r=svg.getBoundingClientRect();var x=(e.clientX-r.left)*900/r.width;return Math.max(0,Math.min(M,Math.round((x-X0)/(X1-X0)*M)))}
+    hit.addEventListener('pointermove',function(e){setInsp(fromEvt(e))});
+    hit.addEventListener('pointerdown',function(e){setInsp(fromEvt(e))});
+  }
+  function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x)));var n=x/p;return (n<1.5?1:n<3?2:n<7?5:10)*p}
+  function path(a,s){return a.map(function(v,i){return (i?'L':'M')+s.x(i).toFixed(1)+' '+s.y(v).toFixed(1)}).join(' ')}
+  function setInsp(i){insp=i;$('inspect').value=i;readout();draw(shown,insp)}
+  $('inspect').addEventListener('input',function(){setInsp(+this.value)});
+
+  function readout(){
+    var d=target[0];
+    $('im').textContent=insp; $('ic').textContent=(d.cash[insp]<0?'−':'')+'$'+k(Math.abs(d.cash[insp]));
+    $('ir').textContent='$'+k(d.mrr[insp]*P.gm/100); $('ib').textContent=insp?((d.net[insp]>=0?'+':'−')+'$'+k(Math.abs(d.net[insp]))):'–';
+  }
+
+  function tween(){
+    cancelAnimationFrame(anim);
+    var from=shown||target, t0=performance.now(), dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:380;
+    (function f(now){
+      var u=dur?Math.min(1,(now-t0)/dur):1, e=1-Math.pow(1-u,3);
+      shown=target.map(function(d,j){return {cash:d.cash.map(function(v,i){return from[j].cash[i]+(v-from[j].cash[i])*e}),out:d.out}});
+      draw(shown,insp); if(u<1)anim=requestAnimationFrame(f);
+    })(t0);
+  }
+
+  function update(){
+    target=[sim(P,0,1),sim(P,-3,1),sim(P,3,1)];
+    var r=runway(target[0]), pill=$('pill'), big=$('rw'), sub=$('sub');
+    if(r===Infinity){big.innerHTML='36+<small>months</small>';pill.className='pill ok';pill.textContent='Safe for the full window';
+      var end=target[0].net[M];sub.textContent=end>=0?'Cash never runs out in the next 36 months, and monthly cash flow ends positive.':'Cash lasts the whole window, but you are still burning cash at month 36.'}
+    else{big.innerHTML=r.toFixed(1)+'<small>months</small>';pill.className='pill '+(r>=18?'ok':r>=9?'warn':'bad');pill.textContent=r>=18?'Comfortable':r>=9?'Tight: start the next raise or cut now':'Urgent';
+      var pos=target[0].net.findIndex(function(n,i){return i&&n>=0});sub.textContent=pos>0?'Monthly cash flow turns positive in month '+pos+', but cash runs out first.':'Monthly cash flow stays negative across the window.'}
+    $('svg').setAttribute('aria-label','Cash runway '+(r===Infinity?'36 months or more':r.toFixed(1)+' months'));
+    /* what would fix it */
+    var f=$('fix'),cut=solveCost(P,18),gg=solveG(P,18),bm=(P.team+(P.hire?0:0))*P.head+P.other;
+    if(runway(target[0])>=18){f.innerHTML='<div class="card"><span class="mono">Target</span><b>You are past 18 months</b><span style="color:var(--mut)">Nothing needs to change to reach 18 months of runway.</span></div><div class="card"><span class="mono">Try it</span><b>Stress the plan</b><span style="color:var(--mut)">Raise churn or hire faster and watch where the dashed band drops below zero.</span></div>'}
+    else{f.innerHTML='<div class="card"><span class="mono">To reach 18 months: cut costs</span><b>'+(cut>=.995?'Not enough alone':'−'+(cut*100).toFixed(0)+'% of all costs')+'</b><span style="color:var(--mut)">'+(cut>=.995?'Even near-zero costs would not get there on this revenue.':'About $'+k(cut*(P.team*P.head+P.other))+' less per month today.')+'</span></div>'+
+      '<div class="card"><span class="mono">Or: grow faster</span><b>'+(gg===null?'Not enough alone':'+'+gg.toFixed(1)+' points of growth')+'</b><span style="color:var(--mut)">'+(gg===null?'Growth alone does not close the gap here.':'New growth of '+(P.g+gg).toFixed(1)+'% a month instead of '+P.g+'%.')+'</span></div>'}
+    readout(); tween();
+  }
+
+  syncCtl(); update();
+})();
+</script>
+</body>
+</html>
