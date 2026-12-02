@@ -206,7 +206,7 @@ input.txt{width:100%;min-height:44px;border:1px solid var(--line);border-radius:
       set.forEach(function(f){
         if(b===f){t+='<td></td>';return}
         var r=cr(b.c,f.c);
-        t+='<td><button data-b="'+b.h+'" data-f="'+f.h+'" class="'+(r<4.5?'fail':'')+'" style="background:'+b.h+';color:'+f.h+'" aria-label="'+r.toFixed(1)+' to 1. '+f.h+' text on '+b.h+' background, '+(r>=7?'AAA':r>=4.5?'AA':r>=3?'large text only':'fails')+'. Use on the poster.">'+'<span aria-hidden="true">Aa</span><small>'+r.toFixed(1)+'</small></button></td>';
+        t+='<td><button data-b="'+b.h+'" data-f="'+f.h+'" class="'+(r<4.5?'fail':'')+'" style="background:'+b.h+';color:'+f.h+'" aria-label="Aa '+r.toFixed(1)+', contrast ratio. '+f.h+' text on '+b.h+' background, '+(r>=7?'AAA':r>=4.5?'AA':r>=3?'large text only':'fails')+'. Use on the poster.">'+'<span>Aa</span> <small>'+r.toFixed(1)+'</small></button></td>';
       });
       t+='</tr>';
     });
