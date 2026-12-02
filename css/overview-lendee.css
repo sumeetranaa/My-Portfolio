@@ -53,6 +53,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dv .sc{position:relative;aspect-ratio:1206/2622;border-radius:calc(var(--w)*.105);overflow:hidden;background:#fff}
 .dv .scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;scroll-timeline:--sc block;cursor:grab}
 .dv .scr::-webkit-scrollbar{display:none}
+.dv .scr:focus-visible{outline-offset:-3px;border-radius:calc(var(--w)*.105)}
 .dv img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 .dv .ov{margin-top:-1%;position:relative}
 .dv .hd,.dv .nv{position:absolute;left:0;right:0;z-index:3;pointer-events:none}

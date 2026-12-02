@@ -11,6 +11,8 @@ class Component extends DCLogic {
       counter: String(i + 1).padStart(2, '0') + ' / ' + String(n),
       prevCls: i === 0 ? 'off' : '',
       nextCls: i === n - 1 ? 'off' : '',
+      prevDis: i === 0 ? 'true' : 'false',
+      nextDis: i === n - 1 ? 'true' : 'false',
       goPrev: go(i - 1),
       goNext: go(i + 1)
     };
