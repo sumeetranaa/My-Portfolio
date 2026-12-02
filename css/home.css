@@ -68,7 +68,7 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 @media (prefers-reduced-transparency:reduce){.topnav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* animated logo: the hand waves, the greeting slides in, the name follows */
-.brand{display:inline-flex;align-items:center;font-weight:600;letter-spacing:-.01em;white-space:nowrap;color:#0B0D12}
+.brand{display:inline-block;font-weight:600;letter-spacing:-.01em;white-space:nowrap;color:#0B0D12}
 .topnav .bt{white-space:nowrap}
 @media (max-width:599px){.nav-exp{display:none}}
 @media (max-width:380px){.topnav{font-size:14px!important;padding-left:14px!important;padding-right:14px!important}.topnav .bt{padding:8px 12px!important}}
@@ -98,12 +98,3 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 
 .cstag{position:absolute;top:16px;left:16px;z-index:2;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(20,30,60,.08);color:#5A6072;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;line-height:1;pointer-events:none}
 @media (max-width:899px){.cstag{top:12px;left:12px;font-size:10px}}
-
-.hero-meta{color:#6A7080;line-height:1.7;opacity:0;animation:fadein .8s cubic-bezier(.2,.8,.2,1) .7s forwards}
-.hero-meta .ping{display:inline-block;vertical-align:middle;margin-right:8px;position:relative;top:-1px}
-/* top-right, stacked: only where the heading leaves room (1180px and up) */
-@media (min-width:1180px){.hero-meta{position:absolute;top:66px;right:var(--PAD);text-align:right}.hero-meta span{display:block}}
-/* narrower: sits quietly under the paragraph */
-@media (max-width:1179px){.hero-meta{margin-top:24px}.hero-meta span{display:inline}.hero-meta span+span:before{content:" · "}.hero-meta span:last-child{display:block}.hero-meta span:last-child:before{content:none}}
-@media (max-width:899px){.hero-meta{margin-top:20px}}
-@media (prefers-reduced-motion:reduce){.hero-meta{animation:none;opacity:1}}
