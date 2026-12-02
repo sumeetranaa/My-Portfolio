@@ -28,5 +28,6 @@ class Component extends DCLogic {
     };
   }
 }
-DC.mount(Component, { init: function () { return location.hash === '#lab' ? { tab: 'lab' } : {}; } });
+var app = DC.mount(Component, { init: function () { return location.hash === '#lab' ? { tab: 'lab' } : {}; } });
+window.addEventListener('hashchange', function () { if (location.hash === '#lab') app.comp.setState({ tab: 'lab' }); else if (location.hash === '#work') app.comp.setState({ tab: 'shipped' }); });
 })();

@@ -32,6 +32,14 @@
       }, { passive: true });
     }
 
+    /* a soft fade at the bottom of the slide says "there is more below" */
+    function updateMore() {
+      var area = document.querySelector('.area'), sl = document.querySelector('.sl.on');
+      if (!area || !sl) return;
+      var more = sl.scrollHeight - sl.scrollTop - sl.clientHeight > 12;
+      if (area.classList.contains('more') !== more) area.classList.toggle('more', more);
+    }
+
     return {
       init: function () {
         var h = parseInt((location.hash || '').slice(1), 10);
@@ -47,7 +55,9 @@
           if (el.inert === on) el.inert = !on;
           el.setAttribute('aria-hidden', on ? 'false' : 'true');
         });
+        updateMore(); setTimeout(updateMore, 120); setTimeout(updateMore, 900);
         var hash = '#' + (i + 1);
+        if (lastHash === '') lastHash = location.hash || '#1';
         if (hash !== lastHash) { lastHash = hash; try { history.replaceState(null, '', hash); } catch (e) {} }
         var deck = document.querySelector('.deck');
         if (deck && deck.classList.contains('no-anim')) {
@@ -63,6 +73,9 @@
       },
       ready: function (handle) {
         setupSwipe();
+        document.querySelector('.track').addEventListener('scroll', updateMore, true);
+        window.addEventListener('resize', updateMore);
+        window.addEventListener('load', updateMore);
         window.addEventListener('hashchange', function () {
           var h = parseInt((location.hash || '').slice(1), 10);
           if (h >= 1 && h <= n && handle.comp.state.i !== h - 1) handle.comp.setState({ i: h - 1 });
