@@ -1,0 +1,36 @@
+/* Shared styles for the Lab projects (Atelier, Runway, Tint). White + electric blue + black. */
+@font-face{font-family:'Onest';font-style:normal;font-display:swap;font-weight:100 900;src:url(../assets/fonts/onest-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Geist Mono';font-style:normal;font-display:swap;font-weight:400;src:url(../assets/fonts/geist-mono-latin-400-normal.woff2) format('woff2')}
+:root{--blue:#2F5BFF;--ink:#0B0D12;--mut:#4B5262;--line:#E3E6EE;--soft:#F4F6FA;--ok:#0E8F55;--bad:#C93A2B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:80;background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600}
+.skip:focus{top:12px}
+.bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,40px);background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.bar a{text-decoration:none}
+.back{font-size:14px;font-weight:500;color:var(--mut);display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.back:hover{color:var(--ink)}
+.tag{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mut)}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,40px) 64px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:500;margin:6px 0 12px}
+h2{font-size:20px;letter-spacing:-.01em;font-weight:600;margin:0 0 10px}
+.lede{font-size:17px;color:var(--mut);max-width:62ch;margin:0 0 28px}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 16px;min-height:44px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--soft)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#2449d6}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{border:1px solid var(--line);border-radius:20px;background:#fff;padding:20px}
+.soft{background:var(--soft);border-color:transparent}
+.note{border-left:3px solid var(--blue);background:var(--soft);border-radius:0 14px 14px 0;padding:14px 18px;font-size:15px;color:#2b3140}
+.note b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

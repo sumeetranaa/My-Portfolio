@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier · a hash-chained drawing that proves how it was made · Sumeet Rana</title>
+<meta name="description" content="Draw a piece. Every stroke is recorded and chained with SHA-256. Seal it, replay the making, and try to tamper with it.">
+<link rel="stylesheet" href="../lab.css">
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.stage{position:relative;border:1px solid var(--line);border-radius:22px;background:#fff;overflow:hidden;box-shadow:0 18px 50px rgba(15,25,60,.07)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:none;cursor:crosshair;background:#FBFAF7}
+.stage.sealed canvas{cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue)}
+.tools label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.tools input[type=range]{width:110px;accent-color:var(--blue)}
+.sp{flex:1}
+.empty{position:absolute;inset:60px 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#9aa1b2;font-size:18px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hash{font-family:'Geist Mono',monospace;font-size:12.5px;word-break:break-all;background:var(--ink);color:#C9D6FF;border-radius:14px;padding:12px 14px;line-height:1.5}
+.chain{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;max-height:130px;overflow:auto;padding:2px}
+.chip{font-family:'Geist Mono',monospace;font-size:11.5px;border-radius:8px;padding:4px 7px;background:var(--soft);border:1px solid var(--line)}
+.chip.ok{background:#E8F6EF;border-color:#BFE6D1;color:#0b6b40}
+.chip.bad{background:#FCE9E6;border-color:#F3BDB5;color:#9b2a1d}
+.chip.more{background:#fff;color:#9aa1b2;padding:4px 7px;border-radius:8px;border:1px dashed var(--line)}
+.cert{margin-top:28px;display:none;grid-template-columns:minmax(0,320px) 1fr;gap:28px;align-items:start}
+.cert.on{display:grid}
+@media (max-width:760px){.cert.on{grid-template-columns:1fr}}
+.cert img{width:100%;border-radius:16px;border:1px solid var(--line);display:block}
+.cert dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 16px;font-size:15px}
+.cert dt{color:var(--mut)} .cert dd{margin:0;font-weight:500;word-break:break-word}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:14px;font-weight:500;display:none}
+.verdict.ok{display:block;background:#E8F6EF;color:#0b6b40}
+.verdict.bad{display:block;background:#FCE9E6;color:#9b2a1d}
+input.txt{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff}
+.field{display:block;margin:0 0 12px}
+.field span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.limits{margin-top:32px}
+.limits ul{margin:8px 0 0;padding-left:20px;color:#2b3140}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="back" href="../../index.html">← Sumeet Rana</a>
+  <span class="tag">Lab · prototype</span>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="mono">Lab project 01 · Provenance</div>
+  <h1>Atelier. A drawing that can prove how it was made.</h1>
+  <p class="lede">Draw anything below. Each stroke is saved with its timing and chained to the one before it using SHA-256. Seal the piece to get a certificate, replay the making, then try to tamper with it and watch the chain break.</p>
+
+  <div class="grid">
+    <section aria-label="Drawing studio">
+      <div class="stage" id="stage">
+        <div class="tools" role="toolbar" aria-label="Drawing tools">
+          <span class="sr-only" id="colhelp">Ink colour</span>
+          <button class="sw" data-c="#0B0D12" style="background:#0B0D12" aria-label="Black ink" aria-pressed="true"></button>
+          <button class="sw" data-c="#2F5BFF" style="background:#2F5BFF" aria-label="Blue ink" aria-pressed="false"></button>
+          <button class="sw" data-c="#E8472B" style="background:#E8472B" aria-label="Red ink" aria-pressed="false"></button>
+          <button class="sw" data-c="#F2B705" style="background:#F2B705" aria-label="Gold ink" aria-pressed="false"></button>
+          <button class="sw" data-c="#0E8F55" style="background:#0E8F55" aria-label="Green ink" aria-pressed="false"></button>
+          <label>Brush <input id="size" type="range" min="2" max="26" value="6" aria-label="Brush size"></label>
+          <span class="sp"></span>
+          <button class="btn" id="undo">Undo</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+        <canvas id="cv" width="1000" height="640" role="img" aria-label="Drawing canvas. Draw with a mouse, finger or pen."></canvas>
+        <div class="empty" id="empty">Start drawing here</div>
+      </div>
+      <p class="mono" style="margin:12px 2px 0">Drawing needs a pointer: mouse, touch or pen. The sealed certificate below is fully keyboard accessible.</p>
+    </section>
+
+    <aside aria-label="Live provenance" class="card soft">
+      <h2>Live provenance</h2>
+      <div class="stat">
+        <div><span class="mono">Strokes</span><b id="n">0</b></div>
+        <div><span class="mono">Making time</span><b id="t">0:00</b></div>
+      </div>
+      <span class="mono">Chain head (SHA-256)</span>
+      <div class="hash" id="head" aria-live="polite">Waiting for the first stroke…</div>
+      <div class="chain" id="chips" role="group" aria-label="Chain of stroke hashes"></div>
+      <label class="field"><span>Title</span><input class="txt" id="title" value="Untitled study" maxlength="60"></label>
+      <label class="field"><span>Artist</span><input class="txt" id="artist" value="Your name" maxlength="60"></label>
+      <button class="btn pri" id="seal" style="width:100%" disabled>Seal this piece</button>
+    </aside>
+  </div>
+
+  <section class="cert" id="cert" aria-label="Sealed certificate" aria-live="polite">
+    <div>
+      <img id="thumb" alt="Thumbnail of the sealed drawing">
+      <div class="row">
+        <button class="btn" id="replay">▶ Replay the making</button>
+      </div>
+    </div>
+    <div>
+      <div class="mono">Certificate</div>
+      <h2 id="ctitle" style="font-size:28px;letter-spacing:-.02em;margin:4px 0 14px"></h2>
+      <dl>
+        <dt>Artist</dt><dd id="cartist"></dd>
+        <dt>Strokes</dt><dd id="cstrokes"></dd>
+        <dt>Making time</dt><dd id="cdur"></dd>
+        <dt>Sealed</dt><dd id="cwhen"></dd>
+      </dl>
+      <span class="mono">Seal hash</span>
+      <div class="hash" id="seal-hash"></div>
+      <div class="row">
+        <button class="btn pri" id="verify">Verify</button>
+        <button class="btn" id="tamper">Tamper with one stroke</button>
+        <button class="btn" id="dl">Download certificate (.json)</button>
+        <label class="btn" for="up" style="cursor:pointer">Verify a certificate file</label>
+        <input id="up" type="file" accept="application/json,.json" class="sr-only">
+      </div>
+      <div class="verdict" id="verdict" role="status"></div>
+      <div class="chain" id="vchips" role="group" aria-label="Verification result per stroke"></div>
+    </div>
+  </section>
+
+  <section class="limits note" style="margin-top:36px">
+    <b>What this proves, and what it does not.</b>
+    <ul>
+      <li>It proves the recorded strokes have not been edited, reordered or removed since sealing: change one point and every hash after it fails.</li>
+      <li>It does not prove a human made it. Someone could replay machine-generated strokes. A real product would add a signed capture from the device and a registry, which this demo deliberately does not fake.</li>
+      <li>Everything runs in your browser. Nothing is uploaded or stored.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height;
+  var strokes=[], hashes=[], color='#0B0D12', size=6, cur=null, t0=null, sealed=null, timer=null, replaying=false;
+  var $=function(id){return document.getElementById(id)};
+  var GENESIS='0'.repeat(64);
+
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0')}).join('')}
+  function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(hex)}
+  function fmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+  function paper(){ctx.fillStyle='#FBFAF7';ctx.fillRect(0,0,W,H)}
+  function drawStroke(s,upto){
+    var p=s.p; if(!p.length)return;
+    ctx.strokeStyle=s.c; ctx.fillStyle=s.c; ctx.lineWidth=s.w; ctx.lineCap='round'; ctx.lineJoin='round';
+    var n=upto==null?p.length:upto;
+    if(p.length===1||n<=1){ctx.beginPath();ctx.arc(p[0][0],p[0][1],s.w/2,0,7);ctx.fill();return}
+    ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]);
+    for(var i=1;i<n-1;i++){var mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;ctx.quadraticCurveTo(p[i][0],p[i][1],mx,my)}
+    ctx.lineTo(p[n-1][0],p[n-1][1]); ctx.stroke();
+  }
+  function redraw(list){paper();(list||strokes).forEach(function(s){drawStroke(s)})}
+
+  function pos(e){var r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)*W/r.width),Math.round((e.clientY-r.top)*H/r.height)]}
+
+  cv.addEventListener('pointerdown',function(e){
+    if(sealed||replaying)return;
+    cv.setPointerCapture(e.pointerId);
+    if(t0===null){t0=performance.now();timer=setInterval(tick,500)}
+    var q=pos(e);
+    cur={c:color,w:size,p:[[q[0],q[1],Math.round(performance.now()-t0)]]};
+    $('empty').style.display='none';
+    drawStroke(cur);
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!cur)return;
+    var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    evs.forEach(function(ev){var q=pos(ev),l=cur.p[cur.p.length-1];if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])>=2)cur.p.push([q[0],q[1],Math.round(performance.now()-t0)])});
+    redraw();drawStroke(cur);
+  });
+  function end(){
+    if(!cur)return; var s=cur; cur=null;
+    var prev=hashes.length?hashes[hashes.length-1]:GENESIS;
+    strokes.push(s); var idx=strokes.length-1;
+    redraw();
+    sha(prev+JSON.stringify(s)).then(function(h){hashes[idx]=h;ui()});
+    ui();
+  }
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+
+  function tick(){if(t0!==null&&!sealed)$('t').textContent=fmt(performance.now()-t0)}
+  function ui(){
+    $('n').textContent=strokes.length;
+    var hs=hashes.filter(Boolean);
+    $('head').textContent=hs.length?hs[hs.length-1]:'Waiting for the first stroke…';
+    var c=$('chips'); c.innerHTML='';
+    var from=Math.max(0,hs.length-24); if(from>0){var d=document.createElement('span');d.className='chip more';d.textContent='+'+from+' earlier';c.appendChild(d)}
+    hs.slice(from).forEach(function(h,i){var s=document.createElement('span');s.className='chip';s.textContent='#'+(from+i+1)+' '+h.slice(0,8);c.appendChild(s)});
+    $('seal').disabled=!(hs.length&&hs.length===strokes.length);
+    $('undo').disabled=!strokes.length||!!sealed; $('clear').disabled=!strokes.length||!!sealed;
+    $('empty').style.display=strokes.length||cur?'none':'flex';
+  }
+  $('undo').onclick=function(){strokes.pop();hashes.pop();redraw();ui()};
+  $('clear').onclick=function(){strokes=[];hashes=[];t0=null;clearInterval(timer);$('t').textContent='0:00';redraw();ui()};
+
+  document.querySelectorAll('.sw').forEach(function(b){b.onclick=function(){
+    color=b.dataset.c;document.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+  $('size').oninput=function(){size=+this.value};
+
+  /* sealing */
+  function sealHash(cert){return sha(cert.head+'|'+cert.title+'|'+cert.artist+'|'+cert.sealedAt)}
+  $('seal').onclick=function(){
+    var dur=strokes.length?strokes[strokes.length-1].p.slice(-1)[0][2]:0;
+    var cert={v:1,title:$('title').value.trim()||'Untitled',artist:$('artist').value.trim()||'Anonymous',w:W,h:H,
+      sealedAt:new Date().toISOString(),durationMs:dur,strokes:strokes,chain:hashes.slice(),head:hashes[hashes.length-1]};
+    sealHash(cert).then(function(sh){
+      cert.seal=sh; sealed=cert; clearInterval(timer);
+      $('stage').classList.add('sealed');
+      $('thumb').src=cv.toDataURL('image/png');
+      $('ctitle').textContent=cert.title; $('cartist').textContent=cert.artist;
+      $('cstrokes').textContent=cert.strokes.length; $('cdur').textContent=fmt(cert.durationMs);
+      $('cwhen').textContent=new Date(cert.sealedAt).toLocaleString();
+      $('seal-hash').textContent=sh;
+      $('cert').classList.add('on'); $('verdict').className='verdict'; $('vchips').innerHTML='';
+      $('seal').disabled=true; ui();
+      $('cert').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+    });
+  };
+
+  /* verification: recompute the whole chain from the strokes */
+  function verify(cert){
+    var prev=GENESIS, res=[], broken=-1;
+    var step=function(i){
+      if(i>=cert.strokes.length){
+        return sealHash(Object.assign({},cert,{head:cert.chain[cert.chain.length-1]})).then(function(sh){
+          return {res:res,broken:broken,sealOk:sh===cert.seal&&cert.head===cert.chain[cert.chain.length-1]}});
+      }
+      return sha(prev+JSON.stringify(cert.strokes[i])).then(function(h){
+        var ok=h===cert.chain[i]; if(!ok&&broken<0)broken=i; res.push({h:h,ok:ok});
+        prev=h; return step(i+1);
+      });
+    };
+    return step(0);
+  }
+  function show(r,label){
+    var v=$('verdict'), vc=$('vchips'); vc.innerHTML='';
+    var from=0, total=r.res.length;
+    r.res.forEach(function(x,i){
+      if(total>60&&r.broken>=0&&(i<r.broken-3||i>r.broken+20)&&i!==0)return;
+      var s=document.createElement('span'); s.className='chip '+(x.ok?'ok':'bad'); s.textContent='#'+(i+1)+' '+(x.ok?'✓':'✗')+' '+x.h.slice(0,6); vc.appendChild(s);
+    });
+    if(r.broken<0&&r.sealOk){v.className='verdict ok';v.textContent=label+': all '+total+' strokes match their hashes and the seal is intact.'}
+    else if(r.broken<0){v.className='verdict bad';v.textContent=label+': strokes match, but the seal does not. Title, artist or date was changed.'}
+    else{v.className='verdict bad';v.textContent=label+': stroke #'+(r.broken+1)+' no longer matches its hash, so it and every stroke after it fail. The piece has been altered.'}
+  }
+  $('verify').onclick=function(){verify(sealed).then(function(r){show(r,'Verified')})};
+  $('tamper').onclick=function(){
+    var c=JSON.parse(JSON.stringify(sealed)), k=Math.floor(c.strokes.length/2);
+    c.strokes[k].p[0][0]+=3;
+    verify(c).then(function(r){show(r,'Tamper test (one point of stroke #'+(k+1)+' moved by 3 px)')});
+  };
+  $('dl').onclick=function(){
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(sealed)],{type:'application/json'}));
+    a.download=(sealed.title||'atelier').replace(/[^\w-]+/g,'-').toLowerCase()+'.certificate.json'; a.click();
+  };
+  $('up').onchange=function(){
+    var f=this.files[0]; if(!f)return; var rd=new FileReader();
+    rd.onload=function(){
+      try{var c=JSON.parse(rd.result); if(!c.strokes||!c.chain)throw 0;
+        sealed=c; $('stage').classList.add('sealed'); redraw(c.strokes);
+        $('thumb').src=cv.toDataURL('image/png'); $('ctitle').textContent=c.title; $('cartist').textContent=c.artist;
+        $('cstrokes').textContent=c.strokes.length; $('cdur').textContent=fmt(c.durationMs); $('cwhen').textContent=new Date(c.sealedAt).toLocaleString();
+        $('seal-hash').textContent=c.seal; $('cert').classList.add('on'); $('empty').style.display='none';
+        verify(c).then(function(r){show(r,'Uploaded file')});
+      }catch(e){var v=$('verdict');$('cert').classList.add('on');v.className='verdict bad';v.textContent='That file is not an Atelier certificate.'}
+    };
+    rd.readAsText(f); this.value='';
+  };
+
+  /* replay the making at up to 10x, capped to ~9 s */
+  $('replay').onclick=function(){
+    if(replaying||!sealed)return; replaying=true; var b=this; b.disabled=true;
+    var list=sealed.strokes, total=sealed.durationMs||1, speed=Math.max(1,total/9000);
+    paper(); var start=performance.now();
+    (function frame(){
+      var el=(performance.now()-start)*speed; paper();
+      for(var i=0;i<list.length;i++){
+        var s=list[i], first=s.p[0][2], last=s.p[s.p.length-1][2];
+        if(el>=last){drawStroke(s)} else if(el>first){var n=1;while(n<s.p.length&&s.p[n][2]<=el)n++;drawStroke(s,n)}
+      }
+      if(el<total+200){requestAnimationFrame(frame)} else {redraw(list);replaying=false;b.disabled=false}
+    })();
+  };
+
+  paper(); ui();
+})();
+</script>
+</body>
+</html>
