@@ -1,0 +1,32 @@
+(function () {
+'use strict';
+class Component extends DCLogic {
+  state = { tab: 'shipped', open: 0, copied: false };
+  renderVals() {
+    const t = this.state.tab, o = this.state.open;
+    const h = new Date().getHours();
+    const greeting = h < 5 ? 'Hi' : 'Hi';
+    const go = (i) => () => this.setState({ open: this.state.open === i ? -1 : i });
+    return {
+      greeting,
+      isShipped: t === 'shipped',
+      isLab: t === 'lab',
+      knX: t === 'shipped' ? '0%' : '100%',
+      shippedCls: t === 'shipped' ? 'on' : '',
+      labCls: t === 'lab' ? 'on' : '',
+      caption: t === 'shipped' ? 'Two case studies, with the decisions behind them.' : 'Lab: continuous testing of what AI can and cannot do in design work, re-run as models change.',
+      flip: () => this.setState({ tab: t === 'shipped' ? 'lab' : 'shipped' }),
+      open0: o === 0, open1: o === 1, open2: o === 2, open3: o === 3,
+      cls0: o === 0 ? 'o' : '', cls1: o === 1 ? 'o' : '', cls2: o === 2 ? 'o' : '', cls3: o === 3 ? 'o' : '',
+      go0: go(0), go1: go(1), go2: go(2), go3: go(3),
+      mailLabel: this.state.copied ? 'Copied. Talk soon ✓' : 'sumeetrana849@gmail.com',
+      copyMail: () => {
+        try { navigator.clipboard && navigator.clipboard.writeText('sumeetrana849@gmail.com'); } catch (e) {}
+        this.setState({ copied: true });
+        setTimeout(() => this.setState({ copied: false }), 2200);
+      }
+    };
+  }
+}
+DC.mount(Component, { init: function () { return location.hash === '#lab' ? { tab: 'lab' } : {}; } });
+})();

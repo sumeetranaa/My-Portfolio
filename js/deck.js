@@ -1,0 +1,73 @@
+/* deck.js · slideshow behaviour for the case-study pages: keyboard, swipe, URL hash, focus handling */
+(function () {
+  'use strict';
+  window.DCDeck = function (n) {
+    var latest = {}, comp = null, lastHash = '';
+
+    function scrollableX(el, stop) {
+      for (; el && el !== stop; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 2) {
+          var ox = getComputedStyle(el).overflowX;
+          if (ox === 'auto' || ox === 'scroll') return true;
+        }
+      }
+      return false;
+    }
+
+    function setupSwipe() {
+      var area = document.querySelector('.area');
+      if (!area) return;
+      var sx = 0, sy = 0, ok = false;
+      area.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) { ok = false; return; }
+        ok = !e.target.closest('.dv,.sg,[data-noswipe]') && !scrollableX(e.target, area);
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      area.addEventListener('touchend', function (e) {
+        if (!ok) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) latest.goNext(); else latest.goPrev();
+        }
+      }, { passive: true });
+    }
+
+    return {
+      init: function () {
+        var h = parseInt((location.hash || '').slice(1), 10);
+        var deck = document.querySelector('.deck');
+        if (deck) deck.classList.add('no-anim');
+        return h >= 1 && h <= n ? { i: h - 1 } : {};
+      },
+      after: function (vals, c) {
+        latest = vals; comp = c;
+        var i = c.state.i;
+        Array.prototype.forEach.call(document.querySelectorAll('.sl'), function (el, k) {
+          var on = k === i;
+          if (el.inert === on) el.inert = !on;
+          el.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+        var hash = '#' + (i + 1);
+        if (hash !== lastHash) { lastHash = hash; try { history.replaceState(null, '', hash); } catch (e) {} }
+        var deck = document.querySelector('.deck');
+        if (deck && deck.classList.contains('no-anim')) {
+          requestAnimationFrame(function () { requestAnimationFrame(function () { deck.classList.remove('no-anim'); }); });
+        }
+      },
+      onKey: function (e, vals, c) {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        var t = e.target;
+        if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); vals.goNext(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); vals.goPrev(); }
+      },
+      ready: function (handle) {
+        setupSwipe();
+        window.addEventListener('hashchange', function () {
+          var h = parseInt((location.hash || '').slice(1), 10);
+          if (h >= 1 && h <= n && handle.comp.state.i !== h - 1) handle.comp.setState({ i: h - 1 });
+        });
+      }
+    };
+  };
+})();
