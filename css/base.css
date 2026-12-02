@@ -28,3 +28,17 @@ img{max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 }
+
+/* Slides on wide screens: a fixed 1440 x 764 stage scaled to fit the window, so a slide is always whole.
+   js/deck.js sets --s. Under 900px the slides reflow and scroll instead. */
+@media (min-width:900px){
+  .is-deck .deck{--top:56px;--bot:64px}
+  .is-deck .sl{padding:0;overflow:hidden;align-items:center;justify-content:center}
+  .is-deck .si{flex:none;margin:0;width:1440px;max-width:none;height:764px;padding:var(--PADV) var(--PAD);transform:scale(var(--s,1));transform-origin:center center}
+  .is-deck .area:after{display:none}
+}
+
+/* touch targets of at least 24px; on phones the slide dots give way to the counter */
+.swt{min-width:24px}
+@media (max-width:899px){.is-deck .dots{display:none}}
+#main:focus{outline:none}

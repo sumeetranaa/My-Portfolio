@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dvc.a i{background:#2F5BFF}
 .dvh{display:inline-flex;align-items:center;gap:8px;color:#6A7080}
 .dvh b{display:inline-block;animation:bob 2.2s ease-in-out infinite;font-weight:400;color:#2F5BFF}
-.swt{flex:1 1 0;min-width:0;height:var(--SWH);border-radius:8px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.4,1),box-shadow .25s;position:relative}
+.swt{flex:1 1 0;min-width:24px;height:var(--SWH);border-radius:8px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.4,1),box-shadow .25s;position:relative}
 .swt:hover{transform:translateY(-4px) scale(1.08);z-index:2}
 .swt.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #0B0D12;transform:translateY(-4px);z-index:2}
 .spr{display:grid;grid-template-columns:var(--SPC-r);align-items:center;gap:14px;padding:9px 0;border-top:1px solid #E1E5EE;font-size:14px}
