@@ -178,3 +178,30 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .crafter svg{display:block;width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(20,40,120,.3))}
 .crafter b{position:absolute;left:18px;top:22px;font:500 13px/1 'Onest',system-ui,sans-serif;letter-spacing:0;color:#fff;background:#2F5BFF;border-radius:999px;padding:6px 11px;white-space:nowrap}
 @media (max-width:899px){.crafter svg{width:20px;height:20px}.crafter b{font-size:11px;padding:5px 9px;left:14px;top:17px}}
+
+/* ---- mobile polish: wrapping, tap targets and card rhythm (below 900px) ---- */
+@media (max-width:899px){
+  :root{--H1:clamp(34px,calc((100vw - 40px)/7.9),56px);--XB:0px;--PAD:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .topnav{gap:8px!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
+  .brand{min-width:0;padding:12px 0}
+  .nav-burger{flex:none}
+  .xr>div:first-child{column-gap:16px!important}
+  .tl{flex:1 0 100%;margin-right:0!important}
+  .tools{gap:8px!important}
+  .tools .chip{padding:8px 14px;font-size:15px}
+  .usep{min-height:44px;padding:10px 18px}
+  .cstag{font-size:12px;padding:5px 10px}
+}
+@media (max-width:480px){.usep{flex:1 0 auto;justify-content:center}}
+@media (max-width:400px){
+  .brand{flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15;padding:9px 0}
+  .brand-exp{letter-spacing:.04em}
+}
+@media (max-width:380px){
+  .topnav{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+}
+@media (max-width:359px){.cv span[style*="border-radius:999px"]{font-size:13px!important;padding:6px 12px!important}}
+
+/* generous invisible hit areas on the contact links, without moving them */
+#contact .mail,#contact a.ul{position:relative}
+#contact .mail:before,#contact a.ul:before{content:"";position:absolute;inset:-11px -6px}
