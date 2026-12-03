@@ -27,15 +27,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:24px;align-items:stretch}
 @media (min-width:900px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* four or more cards: three sit in the row, the next one peeks in from the right and the row scrolls sideways */
-.wknav{display:none;gap:12px}
-.wknav button{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid #D3DDFF;background:#fff;color:#2F5BFF;cursor:pointer;box-shadow:0 2px 6px rgba(20,40,120,.06);transition:transform .25s,box-shadow .25s,background .2s,color .2s,border-color .2s,opacity .2s}
-.wknav button svg{width:20px;height:20px;display:block;transition:transform .25s}
-.wknav button:hover:not(:disabled){background:#2F5BFF;color:#fff;border-color:#2F5BFF;box-shadow:0 10px 22px rgba(47,91,255,.28)}
-.wknav button[data-wk="-1"]:hover:not(:disabled) svg{transform:translateX(-2px)}
-.wknav button[data-wk="1"]:hover:not(:disabled) svg{transform:translateX(2px)}
-.wknav button:active:not(:disabled){transform:scale(.94)}
-.wknav button:disabled{opacity:.4;cursor:default;box-shadow:none}
-.wknav button:focus-visible{outline:2px solid #2F5BFF;outline-offset:3px}
+.wknav{display:none;gap:20px;align-items:center;height:16px}
+.wknav button{position:relative;display:grid;place-items:center;width:22px;height:22px;padding:0;margin:0;border:0;border-radius:0;background:none;color:#0B0D12;cursor:pointer;transition:color .2s,opacity .2s,transform .25s}
+.wknav button:before{content:"";position:absolute;inset:-12px -8px}
+.wknav button svg{width:22px;height:22px;display:block}
+.wknav button:hover:not(:disabled){color:#2F5BFF}
+.wknav button[data-wk="-1"]:hover:not(:disabled){transform:translateX(-3px)}
+.wknav button[data-wk="1"]:hover:not(:disabled){transform:translateX(3px)}
+.wknav button:disabled{opacity:.25;cursor:default}
+.wknav button:focus-visible{outline:2px solid #2F5BFF;outline-offset:4px;border-radius:4px}
 /* four or more cards: from 900px up, three sit in the row, the next one peeks in and the row scrolls sideways. Below 900px the cards simply stack. */
 @media (min-width:900px){
 .wk{--wkg:24px}
