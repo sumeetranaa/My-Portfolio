@@ -136,3 +136,20 @@ DC.mount(Component);
   window.addEventListener('load', upd);
   setTimeout(upd, 400); setTimeout(upd, 1500);
 })();
+
+/* Selected work: with the pointer over the row, the mouse wheel moves it sideways; at either end the page scrolls again */
+(function () {
+  function active(w) { return window.matchMedia('(min-width:900px)').matches && w.scrollWidth > w.clientWidth + 4; }
+  document.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.defaultPrevented) return;
+    var w = e.target.closest && e.target.closest('.wk');
+    if (!w || !active(w)) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;          /* a sideways swipe already scrolls the row natively */
+    var d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? w.clientWidth : 1);
+    if (!d) return;
+    var max = w.scrollWidth - w.clientWidth;
+    if ((d > 0 && w.scrollLeft >= max - 1) || (d < 0 && w.scrollLeft <= 1)) return;   /* at the end: let the page scroll */
+    e.preventDefault();
+    w.scrollLeft = Math.max(0, Math.min(max, w.scrollLeft + d));
+  }, { passive: false });
+})();
