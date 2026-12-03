@@ -1,20 +1,14 @@
 (function () {
 'use strict';
 class Component extends DCLogic {
-  state = { open: 0, copied: false };
+  state = { open: 0 };
   renderVals() {
     const o = this.state.open;
     const go = (i) => () => this.setState({ open: this.state.open === i ? -1 : i });
     return {
       open0: o === 0, open1: o === 1, open2: o === 2, open3: o === 3,
       cls0: o === 0 ? 'o' : '', cls1: o === 1 ? 'o' : '', cls2: o === 2 ? 'o' : '', cls3: o === 3 ? 'o' : '',
-      go0: go(0), go1: go(1), go2: go(2), go3: go(3),
-      mailLabel: this.state.copied ? 'Copied. Talk soon ✓' : 'sumeetrana849@gmail.com',
-      copyMail: () => {
-        try { navigator.clipboard && navigator.clipboard.writeText('sumeetrana849@gmail.com'); } catch (e) {}
-        this.setState({ copied: true });
-        setTimeout(() => this.setState({ copied: false }), 2200);
-      }
+      go0: go(0), go1: go(1), go2: go(2), go3: go(3)
     };
   }
 }
