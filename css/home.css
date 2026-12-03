@@ -162,7 +162,7 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .nw{white-space:nowrap}
 
 /* Hero headline: looping glow gradient on "AI" */
-.hl-ai{color:#5E55FF;background-image:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.24) 50%,transparent 66%),linear-gradient(100deg,#2F5BFF 0%,#5E55FF 22%,#9A40F2 48%,#B03FE6 58%,#5E55FF 78%,#2F5BFF 100%);background-size:300% 100%,200% 100%;background-position:100% 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 4.2s linear infinite;padding:0 .02em}
+.hl-ai{color:#7A4DF0;background-image:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.24) 50%,transparent 66%),linear-gradient(100deg,#6B4CF5 0%,#7F47F0 24%,#9A40F2 48%,#B03FE6 58%,#7F47F0 78%,#6B4CF5 100%);background-size:300% 100%,200% 100%;background-position:100% 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 4.2s linear infinite;padding:0 .02em}
 @keyframes hlai{from{background-position:100% 0,0 0}to{background-position:0% 0,200% 0}}
 
 @media (prefers-reduced-motion:reduce){.hl-ai{animation:none;background-position:60% 0,30% 0}}
@@ -203,3 +203,5 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 /* generous invisible hit areas on the contact links, without moving them */
 #contact .mail,#contact a.ul{position:relative}
 #contact .mail:before,#contact a.ul:before{content:"";position:absolute;inset:-11px -6px}
+/* colour roles: blue = Sumeet the designer (craft, cursor), rust = writer (About), violet = AI */
+.hl-pen{color:#2F5BFF}
