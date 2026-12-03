@@ -53,3 +53,58 @@ DC.mount(Component);
   window.addEventListener('resize', function () { if (window.innerWidth >= 900 && isOpen()) close(false); });
 })();
 })();
+
+/* About: slide the portrait between designer and writer */
+(function () {
+  var el = document.getElementById('split'); if (!el) return;
+  var wrap = el.parentNode, p = 52, raf = 0, used = false, drag = false;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function set(v) {
+    p = Math.max(0, Math.min(100, v));
+    el.style.setProperty('--p', p.toFixed(2));
+    var r = Math.round(p);
+    el.setAttribute('aria-valuenow', r);
+    el.setAttribute('aria-valuetext', r + '% designer view, ' + (100 - r) + '% writer view');
+    el.classList.toggle('no-d', p < 14);
+    el.classList.toggle('no-w', p > 86);
+  }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+  function touch() { used = true; stop(); wrap.classList.add('used'); }
+  function at(e) { var b = el.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); }
+  el.addEventListener('pointerdown', function (e) {
+    if (e.button && e.button !== 0) return;
+    touch(); drag = true; el.classList.add('drag');
+    try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    at(e);
+  });
+  el.addEventListener('pointermove', function (e) { if (drag) at(e); });
+  function end() { drag = false; el.classList.remove('drag'); }
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('keydown', function (e) {
+    var d = { ArrowLeft: -4, ArrowDown: -4, ArrowRight: 4, ArrowUp: 4, PageDown: -15, PageUp: 15 }[e.key];
+    if (d) { touch(); set(p + d); e.preventDefault(); }
+    else if (e.key === 'Home') { touch(); set(0); e.preventDefault(); }
+    else if (e.key === 'End') { touch(); set(100); e.preventDefault(); }
+  });
+  /* one gentle sweep the first time it scrolls into view, so people see it moves */
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) {
+      if (!en[0].isIntersecting) return;
+      io.disconnect();
+      if (used) return;
+      var legs = [[52, 80, 700], [80, 22, 1100], [22, 52, 750]], i = 0, t0 = 0;
+      function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+      function step(t) {
+        if (used) return;
+        if (!t0) t0 = t;
+        var L = legs[i], k = Math.min(1, (t - t0) / L[2]);
+        set(L[0] + (L[1] - L[0]) * ease(k));
+        if (k >= 1) { i++; t0 = 0; if (i >= legs.length) { raf = 0; return; } }
+        raf = requestAnimationFrame(step);
+      }
+      setTimeout(function () { if (!used) raf = requestAnimationFrame(step); }, 350);
+    }, { threshold: .6 });
+    io.observe(el);
+  }
+})();
