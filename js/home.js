@@ -108,3 +108,31 @@ DC.mount(Component);
     io.observe(el);
   }
 })();
+
+/* Selected work: when the row holds more than three cards, the arrows scroll it sideways */
+(function () {
+  function row() { return document.querySelector('.wk'); }
+  function nav() { return document.querySelector('.wknav'); }
+  function upd() {
+    var w = row(), n = nav();
+    if (!w || !n) return;
+    var on = window.matchMedia('(min-width:900px)').matches && w.scrollWidth > w.clientWidth + 4;
+    n.classList.toggle('on', on);
+    if (!on) return;
+    var b = n.querySelectorAll('button');
+    b[0].disabled = w.scrollLeft < 4;
+    b[1].disabled = w.scrollLeft > w.scrollWidth - w.clientWidth - 4;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.wknav button');
+    if (!t) return;
+    var w = row(), c = w && w.querySelector('.cv');
+    if (!c) return;
+    var g = parseFloat(getComputedStyle(w).columnGap) || 24;
+    w.scrollBy({ left: Number(t.getAttribute('data-wk')) * (c.getBoundingClientRect().width + g), behavior: 'smooth' });
+  });
+  document.addEventListener('scroll', upd, true);
+  window.addEventListener('resize', upd);
+  window.addEventListener('load', upd);
+  setTimeout(upd, 400); setTimeout(upd, 1500);
+})();

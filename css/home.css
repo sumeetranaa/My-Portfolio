@@ -25,8 +25,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cv img{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
 .cv:hover img{transform:scale(1.05)}
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:24px;align-items:stretch}
-@media (min-width:900px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:900px){.wk:not(:has(.cv:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* four or more cards: three sit in the row, the next one peeks in from the right and the row scrolls sideways */
+.wknav{display:none;gap:10px}
+.wknav button{width:44px;height:44px;border-radius:50%;border:1px solid #D3DDFF;background:#fff;color:#2F5BFF;font:600 18px/1 inherit;cursor:pointer;transition:transform .25s,box-shadow .25s,opacity .2s}
+.wknav button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(47,91,255,.18)}
+.wknav button:disabled{opacity:.35;cursor:default}
+.wknav button:focus-visible{outline:2px solid #2F5BFF;outline-offset:2px}
+@media (min-width:900px){
+.wk{--wkg:24px}
+.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--PAD);scrollbar-width:none;overscroll-behavior-x:contain;padding-top:10px!important;margin-top:-10px}
+.wk:has(.cv:nth-child(4))::-webkit-scrollbar{display:none}
+.wk:has(.cv:nth-child(4)) .cv{scroll-snap-align:start}
+.wknav.on{display:flex}
+}
+@media (min-width:900px) and (max-width:1199px){.wk{--wkg:16px}}
 @media (min-width:900px) and (max-width:1199px){.wk{gap:16px;--CARDP-r:18px 18px 20px;--CARDX:18px;--CARDT:21px}.wk .chip,.wk .cv span[style*="border-radius:999px"]{font-size:13px!important;padding:6px 11px!important}}
 .arr{display:inline-block;transition:transform .3s}
 .usep{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 16px;border-radius:999px;background:#2F5BFF;color:#fff;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 16px rgba(47,91,255,.25);transition:transform .25s cubic-bezier(.3,1.5,.4,1),box-shadow .3s}
