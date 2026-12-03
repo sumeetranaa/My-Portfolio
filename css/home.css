@@ -27,20 +27,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:24px;align-items:stretch}
 @media (min-width:900px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* four or more cards: three sit in the row, the next one peeks in from the right and the row scrolls sideways */
-.wknav{display:none;gap:10px}
-.wknav button{width:44px;height:44px;border-radius:50%;border:1px solid #D3DDFF;background:#fff;color:#2F5BFF;font:600 18px/1 inherit;cursor:pointer;transition:transform .25s,box-shadow .25s,opacity .2s}
-.wknav button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(47,91,255,.18)}
-.wknav button:disabled{opacity:.35;cursor:default}
-.wknav button:focus-visible{outline:2px solid #2F5BFF;outline-offset:2px}
-@media (min-width:900px){
+.wknav{display:none;gap:12px}
+.wknav button{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid #D3DDFF;background:#fff;color:#2F5BFF;cursor:pointer;box-shadow:0 2px 6px rgba(20,40,120,.06);transition:transform .25s,box-shadow .25s,background .2s,color .2s,border-color .2s,opacity .2s}
+.wknav button svg{width:20px;height:20px;display:block;transition:transform .25s}
+.wknav button:hover:not(:disabled){background:#2F5BFF;color:#fff;border-color:#2F5BFF;box-shadow:0 10px 22px rgba(47,91,255,.28)}
+.wknav button[data-wk="-1"]:hover:not(:disabled) svg{transform:translateX(-2px)}
+.wknav button[data-wk="1"]:hover:not(:disabled) svg{transform:translateX(2px)}
+.wknav button:active:not(:disabled){transform:scale(.94)}
+.wknav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.wknav button:focus-visible{outline:2px solid #2F5BFF;outline-offset:3px}
+/* four or more cards: the row scrolls sideways at every width; the next card always peeks in */
 .wk{--wkg:24px}
-.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--PAD);scrollbar-width:none;overscroll-behavior-x:contain;padding-top:10px!important;margin-top:-10px}
+.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--PAD);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-top:10px!important;margin-top:-10px}
 .wk:has(.cv:nth-child(4))::-webkit-scrollbar{display:none}
 .wk:has(.cv:nth-child(4)) .cv{scroll-snap-align:start}
-.wknav.on{display:flex}
-}
 @media (min-width:900px) and (max-width:1199px){.wk{--wkg:16px}}
-@media (min-width:900px) and (max-width:1199px){.wk{gap:16px;--CARDP-r:18px 18px 20px;--CARDX:18px;--CARDT:21px}.wk .chip,.wk .cv span[style*="border-radius:999px"]{font-size:13px!important;padding:6px 11px!important}}
+@media (max-width:899px){.wk{--wkg:16px}.wk:has(.cv:nth-child(4)){grid-auto-columns:min(88%,420px)}}
+@media (min-width:900px){.wknav.on{display:flex}}
+@media (min-width:900px) and (max-width:1199px){.wk{gap:16px;--CARDP-r:18px 14px 16px;--CARDX:14px;--CARDT:21px}.wk .chip,.wk .cv span[style*="border-radius:999px"]{font-size:13px!important;padding:6px 11px!important}}
 .arr{display:inline-block;transition:transform .3s}
 .usep{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 16px;border-radius:999px;background:#2F5BFF;color:#fff;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 16px rgba(47,91,255,.25);transition:transform .25s cubic-bezier(.3,1.5,.4,1),box-shadow .3s}
 .usep:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(47,91,255,.35)}
@@ -66,8 +70,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bt:hover{transform:translateY(-2px)}
 .bt:active{transform:scale(.96)}
 
-:root{--CARDX:28px;--NAVH:76px;--AB:88px;--ABT:26px;--AG-r:40px 64px;--AT:440px;--CAPA-r:right;--CARDB:560px;--CARDH:480px;--CARDP-r:24px 28px 28px;--CARDT:26px;--CG:48px;--CM:24px;--CP-r:64px 40px 32px;--CT:64px;--DETML:252px;--EM:22px;--GRS:20px;--H1:72px;--HEROP-r:48px 48px 24px;--LABT:28px;--LBM:32px;--NAVG-r:32px;--NAVP-r:24px 48px;--PAD:48px;--PW:220px;--SEC:44px;--SECB:120px;--SUBM:32px;--SUBS:20px;--TGW-r:340px;--TILEB:360px;--TILEH:420px;--TILEP-r:32px;--TLM:48px;--TOGP-r:40px 48px 40px;--WKB:120px;--XB:420px;--XM:48px;--XP-r:32px 8px;--XT:26px;--YW-r:220px}
-@media (max-width:899px){:root{--CARDX:16px;--NAVH:64px;--AB:56px;--ABT:21px;--AG-r:28px;--AT:280px;--CAPA-r:left;--CARDB:300px;--CARDH:240px;--CARDP-r:16px;--CARDT:22px;--CG:32px;--CM:12px;--CP-r:40px 24px 24px;--CT:40px;--DETML:0px;--EM:17px;--GRS:17px;--H1:34px;--HEROP-r:28px 20px 8px;--LABT:24px;--LBM:20px;--NAVG-r:16px;--NAVP-r:16px 20px;--PAD:20px;--PW:120px;--SEC:30px;--SECB:72px;--SUBM:20px;--SUBS:17px;--TGW-r:100%;--TILEB:300px;--TILEH:320px;--TILEP-r:24px;--TLM:32px;--TOGP-r:28px 20px 24px;--WKB:72px;--XB:240px;--XM:28px;--XP-r:24px 0;--XT:22px;--YW-r:100%}}
+:root{--CARDX:24px;--NAVH:76px;--AB:88px;--ABT:26px;--AG-r:40px 64px;--AT:440px;--CAPA-r:right;--CARDB:560px;--CARDH:480px;--CARDP-r:24px 24px 24px;--CARDT:26px;--CG:48px;--CM:24px;--CP-r:64px 40px 32px;--CT:64px;--DETML:252px;--EM:22px;--GRS:20px;--H1:72px;--HEROP-r:48px 48px 24px;--LABT:28px;--LBM:32px;--NAVG-r:32px;--NAVP-r:24px 48px;--PAD:48px;--PW:220px;--SEC:44px;--SECB:120px;--SUBM:32px;--SUBS:20px;--TGW-r:340px;--TILEB:360px;--TILEH:420px;--TILEP-r:32px;--TLM:48px;--TOGP-r:40px 48px 40px;--WKB:120px;--XB:420px;--XM:48px;--XP-r:32px 8px;--XT:26px;--YW-r:220px}
+@media (max-width:899px){:root{--CARDX:12px;--NAVH:64px;--AB:56px;--ABT:21px;--AG-r:28px;--AT:280px;--CAPA-r:left;--CARDB:300px;--CARDH:240px;--CARDP-r:16px 12px 12px;--CARDT:22px;--CG:32px;--CM:12px;--CP-r:40px 24px 24px;--CT:40px;--DETML:0px;--EM:17px;--GRS:17px;--H1:34px;--HEROP-r:28px 20px 8px;--LABT:24px;--LBM:20px;--NAVG-r:16px;--NAVP-r:16px 20px;--PAD:20px;--PW:120px;--SEC:30px;--SECB:72px;--SUBM:20px;--SUBS:17px;--TGW-r:100%;--TILEB:300px;--TILEH:320px;--TILEP-r:24px;--TLM:32px;--TOGP-r:28px 20px 24px;--WKB:72px;--XB:240px;--XM:28px;--XP-r:24px 0;--XT:22px;--YW-r:100%}}
 @media (max-width:899px){.nav-about{display:none}}
 
 /* fixed top bar with a frosted-glass background */
