@@ -50,6 +50,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .usep:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(47,91,255,.35)}
 .usep:hover .arr,.usep:focus-visible .arr{transform:translate(3px,-3px)}
 .cv:hover .arr{transform:translate(4px,-4px)}
+.cv:hover .usep .arr{transform:none}
+.cv:has(.usep:hover) .arr{transform:none}
+.cv .usep:hover .arr,.cv .usep:focus-visible .arr{transform:translate(3px,-3px)}
 .ul{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0 1px;transition:background-size .35s}
 .ul:hover{background-size:100% 1px}
 .chip{display:inline-flex;align-items:center;gap:10px;border:1px solid #E1E5EE;border-radius:999px;padding:10px 16px;transition:transform .3s cubic-bezier(.3,1.5,.4,1),border-color .3s,background .3s}
