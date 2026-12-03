@@ -36,14 +36,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .wknav button:active:not(:disabled){transform:scale(.94)}
 .wknav button:disabled{opacity:.4;cursor:default;box-shadow:none}
 .wknav button:focus-visible{outline:2px solid #2F5BFF;outline-offset:3px}
-/* four or more cards: the row scrolls sideways at every width; the next card always peeks in */
+/* four or more cards: from 900px up, three sit in the row, the next one peeks in and the row scrolls sideways. Below 900px the cards simply stack. */
+@media (min-width:900px){
 .wk{--wkg:24px}
-.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--PAD);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-top:10px!important;margin-top:-10px}
+.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--PAD);scrollbar-width:none;overscroll-behavior-x:contain;padding-top:10px!important;margin-top:-10px}
 .wk:has(.cv:nth-child(4))::-webkit-scrollbar{display:none}
 .wk:has(.cv:nth-child(4)) .cv{scroll-snap-align:start}
+.wknav.on{display:flex}
+}
 @media (min-width:900px) and (max-width:1199px){.wk{--wkg:16px}}
-@media (max-width:899px){.wk{--wkg:16px}.wk:has(.cv:nth-child(4)){grid-auto-columns:min(88%,420px)}}
-@media (min-width:900px){.wknav.on{display:flex}}
 @media (min-width:900px) and (max-width:1199px){.wk{gap:16px;--CARDP-r:18px 14px 16px;--CARDX:14px;--CARDT:21px}.wk .chip,.wk .cv span[style*="border-radius:999px"]{font-size:13px!important;padding:6px 11px!important}}
 .arr{display:inline-block;transition:transform .3s}
 .usep{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 16px;border-radius:999px;background:#2F5BFF;color:#fff;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 16px rgba(47,91,255,.25);transition:transform .25s cubic-bezier(.3,1.5,.4,1),box-shadow .3s}
