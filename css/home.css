@@ -162,7 +162,7 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .nw{white-space:nowrap}
 
 /* Hero headline: looping glow gradient on "AI" */
-.hl-ai{color:#2F5BFF;background-image:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%),linear-gradient(100deg,#2F5BFF 0%,#6F5CFF 25%,#2FB6F0 50%,#6F5CFF 75%,#2F5BFF 100%);background-size:300% 100%,200% 100%;background-position:100% 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 5s linear infinite;padding:0 .02em}
+.hl-ai{color:#5E55FF;background-image:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.24) 50%,transparent 66%),linear-gradient(100deg,#2F5BFF 0%,#5E55FF 22%,#9A40F2 48%,#B03FE6 58%,#5E55FF 78%,#2F5BFF 100%);background-size:300% 100%,200% 100%;background-position:100% 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 4.2s linear infinite;padding:0 .02em}
 @keyframes hlai{from{background-position:100% 0,0 0}to{background-position:0% 0,200% 0}}
 
 @media (prefers-reduced-motion:reduce){.hl-ai{animation:none;background-position:60% 0,30% 0}}
@@ -179,7 +179,7 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 
 /* ---- mobile polish: wrapping, tap targets and card rhythm (below 900px) ---- */
 @media (max-width:899px){
-  :root{--H1:clamp(34px,calc((100vw - 40px)/7.9),56px);--XB:0px;--PAD:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  :root{--H1:clamp(34px,calc((100vw - 40px)/8.05),56px);--XB:0px;--PAD:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
   .topnav{gap:8px!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
   .brand{min-width:0;padding:12px 0}
   .nav-burger{flex:none}
