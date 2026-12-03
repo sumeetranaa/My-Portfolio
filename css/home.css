@@ -39,9 +39,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* four or more cards: from 900px up, three sit in the row, the next one peeks in and the row scrolls sideways. Below 900px the cards simply stack. */
 @media (min-width:900px){
 .wk{--wkg:24px}
-.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--PAD);scrollbar-width:none;overscroll-behavior-x:contain;padding-top:10px!important;margin-top:-10px}
+.wk:has(.cv:nth-child(4)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--wkg) - 56px)/3);gap:var(--wkg);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-top:10px!important;margin-top:-10px}
 .wk:has(.cv:nth-child(4))::-webkit-scrollbar{display:none}
-.wk:has(.cv:nth-child(4)) .cv{scroll-snap-align:start}
 .wknav.on{display:flex}
 }
 @media (min-width:900px) and (max-width:1199px){.wk{--wkg:16px}}
