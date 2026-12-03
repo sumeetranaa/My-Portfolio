@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Craft animation samples</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Onest';font-weight:100 900;src:url(../assets/fonts/onest-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Geist Mono';font-weight:400;src:url(../assets/fonts/geist-mono-latin-400-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#0B0D12;font-family:'Onest',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 32px 96px}
+h1{font-size:40px;font-weight:500;letter-spacing:-.035em;margin:0 0 10px}
+.lead{color:#3C4150;font-size:18px;line-height:1.45;max-width:760px;margin:0 0 48px}
+.sample{margin:0 0 44px}
+.meta{margin-bottom:14px}
+.tag{font:400 13px 'Geist Mono',monospace;color:#2F5BFF;letter-spacing:.05em;text-transform:uppercase}
+h2{font-size:26px;font-weight:600;letter-spacing:-.025em;margin:6px 0 0}
+p.d{margin:8px 0 0;color:#3C4150;font-size:16px;line-height:1.5;max-width:760px}
+.stage{position:relative;height:250px;border:1px solid #E1E5EE;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.line{position:relative;font-size:96px;font-weight:500;letter-spacing:-.035em;line-height:1.02;color:#2F5BFF;white-space:nowrap}
+.W{position:relative;display:inline-block;padding:0 .08em}
+.L{display:inline-block}
+.wsvg{display:inline-block;position:relative}
+.wsvg svg{display:block;overflow:visible}
+.box{position:absolute;left:-.02em;right:-.02em;top:.1em;bottom:.04em;border:1.4px solid #2F5BFF;opacity:0;pointer-events:none}
+.box i{position:absolute;width:.17em;height:.17em;margin:-.085em 0 0 -.085em;background:#fff;border:2px solid #2F5BFF}
+.box i:nth-child(1){left:0;top:0}.box i:nth-child(2){left:100%;top:0}.box i:nth-child(3){left:0;top:100%}.box i:nth-child(4){left:100%;top:100%}
+.box em{position:absolute;left:-1.4px;top:calc(100% + .14em);font:400 12px/1 'Geist Mono',monospace;letter-spacing:.02em;font-style:normal;color:#fff;background:#2F5BFF;padding:5px 8px;border-radius:6px}
+.cur{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:3;will-change:transform}
+.cur svg{display:block;width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(20,40,120,.3))}
+.cur b{position:absolute;left:18px;top:22px;font:500 13px/1 'Onest',sans-serif;letter-spacing:0;color:#fff;background:#2F5BFF;border-radius:999px;padding:6px 11px;white-space:nowrap}
+.caret{position:absolute;width:3px;background:#2F5BFF;top:.12em;height:.82em;border-radius:1px;opacity:0;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{visibility:hidden}}
+.sel{background:rgba(47,91,255,.22)}
+.note{margin-top:10px;font-size:14px;color:#6A7080}
+@media (max-width:760px){.line{font-size:52px}.stage{height:170px}.wrap{padding:32px 16px 64px}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<div class="tag">Hero · the word “craft”</div>
+<h1>Five ways to show someone crafting it</h1>
+<p class="lead">Each sample loops by itself and uses the real letters from the site font. Pick the one that feels right, or mix: for example 1 for the build and 3 for the finish. Nothing here is on your live site.</p>
+
+<section class="sample" id="s1"><div class="meta"><div class="tag">Idea 1 · your pen-tool box, drawn live</div><h2>Built with the pen tool</h2><p class="d">A pen draws the outline of each letter, anchor points and curve handles pop up as it goes, then the letters fill in and the tools disappear.</p></div><div class="stage"><div class="line">led by <span class="wsvg" data-s="A"></span>.</div></div></section>
+
+<section class="sample" id="s2"><div class="meta"><div class="tag">Idea 2 · draft to finished</div><h2>Rough sketch, then refined</h2><p class="d">Loose, shaky pencil lines wander around the word, then tighten and snap onto the exact letterforms as the final letters fill in.</p></div><div class="stage"><div class="line">led by <span class="wsvg" data-s="B"></span>.</div></div></section>
+
+<section class="sample" id="s3"><div class="meta"><div class="tag">Idea 3 · a designer at work</div><h2>Nudged into place</h2><p class="d">The letters start slightly off: crooked, too heavy, too small. A cursor labelled “Sumeet” drags each one into place, then the pen-tool box closes around the finished word.</p></div><div class="stage"><div class="line" id="lineC">led by <span class="W" id="WC"><span class="L">c</span><span class="L">r</span><span class="L">a</span><span class="L">f</span><span class="L">t</span><span class="box"><i></i><i></i><i></i><i></i><em>craft · 96</em></span></span>.<div class="cur" id="curC"><svg viewBox="0 0 26 26"><path d="M3 2l17 8.5-7.2 2.3L9.6 20z" fill="#2F5BFF" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><b>Sumeet</b></div></div></div></section>
+
+<section class="sample" id="s4"><div class="meta"><div class="tag">Idea 4 · shaped like clay</div><h2>Worked by hand</h2><p class="d">Each letter swells heavy, thins out, then settles at its final weight, one after another, like being kneaded and shaped. Quiet and elegant.</p></div><div class="stage"><div class="line" id="lineD">led by <span class="W" id="WD"><span class="L">c</span><span class="L">r</span><span class="L">a</span><span class="L">f</span><span class="L">t</span></span>.</div></div></section>
+
+<section class="sample" id="s5"><div class="meta"><div class="tag">Idea 5 · edited in front of you</div><h2>From “draft” to “craft”</h2><p class="d">The word starts as “draft”. A caret clicks in, the first letter is selected and deleted, a “c” is typed in its place and the word is boxed as finished.</p></div><div class="stage"><div class="line" id="lineE">led by <span class="W" id="WE"><span class="L slot" id="slot">d</span><span class="L">r</span><span class="L">a</span><span class="L">f</span><span class="L">t</span><span class="caret" id="caret"></span><span class="box"><i></i><i></i><i></i><i></i><em>craft · 96</em></span></span>.</div></div></section>
+<div class="note">Samples use the site's Onest font at the hero's weight. Everything loops; reduced-motion settings would show the finished word only.</div>
+</div>
+<script>
+const DATA={"upm":1000,"asc":970,"desc":-305,"glyphs":[{"ch":"c","adv":556,"contours":[[["M",[289.2,-6.4]],["C",[234.8,-6.4],[189.4,4.9],[153.0,27.6]],["C",[116.6,50.3],[89.2,81.9],[70.7,122.5]],["C",[52.2,163.1],[43.0,209.6],[43.0,262]],["C",[43.0,313.7],[52.6,360.1],[71.7,401.1]],["C",[90.8,442.1],[119.2,474.5],[156.8,498.3]],["C",[194.4,522.1],[240.9,534.0],[296.2,534.0]],["C",[336.1,534.0],[371.1,527.5],[401.4,514.4]],["C",[431.7,501.3],[456.5,482.3],[476.0,457.4]],["C",[495.5,432.5],[508.3,401.4],[514.4,364.2]],["L",[410.8,364.2]],["C",[402.0,391.5],[387.6,411.3],[367.5,423.4]],["C",[347.4,435.5],[323.7,441.6],[296.4,441.6]],["C",[259.6,441.6],[230.3,433.0],[208.4,415.9]],["C",[186.5,398.8],[170.7,376.6],[160.8,349.3]],["C",[150.9,322.0],[146.0,293.5],[146.0,263.6]],["C",[146.0,232.3],[151.1,203.1],[161.4,176.0]],["C",[171.7,148.9],[187.7,127.1],[209.6,110.6]],["C",[231.5,94.1],[259.8,85.8],[294.6,85.8]],["C",[321.3,85.8],[345.9,91.6],[368.6,103.3]],["C",[391.3,115.0],[406.1,134.9],[413.2,163.0]],["L",[518.8,163.0]],["C",[513.2,124.6],[499.3,92.8],[477.0,67.7]],["C",[454.7,42.6],[427.4,23.9],[395.0,11.8]],["C",[362.6,-0.3],[327.3,-6.4],[289.2,-6.4]],["Z"]]]},{"ch":"r","adv":380,"contours":[[["M",[63.0,0]],["L",[63.0,527]],["L",[159.6,527]],["L",[165.2,451.4]],["C",[178.5,471.8],[193.9,487.9],[211.2,499.8]],["C",[228.5,511.7],[247.5,520.3],[268.0,525.8]],["C",[288.5,531.3],[310.3,534.0],[333.2,534.0]],["C",[339.2,534.0],[344.9,534.0],[350.2,533.9]],["C",[355.5,533.8],[360.3,533.7],[364.6,533.6]],["L",[364.6,435.4]],["L",[333.0,435.4]],["C",[295.0,435.4],[263.6,427.7],[238.7,412.3]],["C",[213.8,396.9],[195.6,375.6],[183.9,348.3]],["C",[172.2,321.0],[166.4,289.5],[166.4,253.6]],["L",[166.4,0]],["Z"]]]},{"ch":"a","adv":559,"contours":[[["M",[231.4,-6.4]],["C",[207.3,-6.4],[184.1,-3.2],[161.8,3.2]],["C",[139.5,9.6],[119.6,19.3],[102.1,32.4]],["C",[84.6,45.5],[70.7,61.9],[60.4,81.6]],["C",[50.1,101.3],[45.0,124.3],[45.0,150.6]],["C",[45.0,182.6],[51.1,209.1],[63.3,230.2]],["C",[75.5,251.3],[92.0,267.7],[112.7,279.4]],["C",[133.4,291.1],[157.4,299.4],[184.5,304.3]],["C",[211.6,309.2],[239.9,311.6],[269.2,311.6]],["L",[398.0,311.6]],["C",[398.0,338.1],[394.1,361.2],[386.2,380.8]],["C",[378.3,400.4],[365.8,415.7],[348.7,426.8]],["C",[331.6,437.9],[309.1,443.4],[281.4,443.4]],["C",[264.2,443.4],[248.2,441.5],[233.3,437.6]],["C",[218.4,433.7],[205.8,427.8],[195.4,419.7]],["C",[185.0,411.6],[177.5,400.9],[173.0,387.6]],["L",[65.0,387.6]],["C",[69.5,413.3],[78.8,435.4],[92.7,453.7]],["C",[106.6,472.0],[123.8,487.1],[144.2,498.9]],["C",[164.6,510.7],[186.7,519.5],[210.6,525.2]],["C",[234.5,530.9],[258.6,533.8],[283.0,533.8]],["C",[333.9,533.8],[375.1,523.8],[406.6,503.7]],["C",[438.1,483.6],[461.2,455.0],[475.9,417.9]],["C",[490.6,380.8],[498.0,336.3],[498.0,284.6]],["L",[498.0,0]],["L",[408.6,0]],["L",[404.6,67.4]],["C",[389.4,46.2],[371.4,30.3],[350.5,19.6]],["C",[329.6,8.9],[308.8,1.9],[287.9,-1.4]],["C",[267.0,-4.7],[248.2,-6.4],[231.4,-6.4]],["Z"]],[["M",[247.4,80.6]],["C",[277.4,80.6],[303.7,85.8],[326.3,96.3]],["C",[348.9,106.8],[366.6,121.8],[379.3,141.4]],["C",[392.0,161.0],[398.4,184.3],[398.4,211.4]],["L",[398.4,233.0]],["L",[261.2,233.0]],["C",[250.0,233.0],[237.8,232.3],[224.5,230.9]],["C",[211.2,229.5],[198.8,226.5],[187.3,221.8]],["C",[175.8,217.1],[166.3,209.9],[159.0,200.0]],["C",[151.7,190.1],[148.0,176.4],[148.0,158.8]],["C",[148.0,140.9],[152.6,126.3],[161.9,114.9]],["C",[171.2,103.5],[183.5,94.9],[198.8,89.2]],["C",[214.1,83.5],[230.3,80.6],[247.4,80.6]],["Z"]]]},{"ch":"f","adv":372,"contours":[[["M",[111.8,0]],["L",[111.8,435.4]],["L",[28.0,435.4]],["L",[28.0,527]],["L",[111.8,527]],["L",[111.8,580.2]],["C",[111.8,619.9],[117.6,652.3],[129.2,677.6]],["C",[140.8,702.8],[159.2,721.4],[184.5,733.4]],["C",[209.8,745.4],[242.7,751.4],[283.4,751.4]],["L",[352.4,751.4]],["L",[352.4,660.0]],["L",[295.2,660.0]],["C",[274.1,660.0],[257.8,656.5],[246.2,649.6]],["C",[234.6,642.7],[226.5,632.4],[222.0,618.7]],["C",[217.5,605.1],[215.2,588.4],[215.2,568.6]],["L",[215.2,527]],["L",[352.4,527]],["L",[352.4,435.4]],["L",[215.2,435.4]],["L",[215.2,0]],["Z"]]]},{"ch":"t","adv":369,"contours":[[["M",[282.4,0]],["C",[241.1,0.0],[207.6,5.8],[182.0,17.4]],["C",[156.4,29.0],[137.7,47.5],[125.8,72.9]],["C",[113.9,98.3],[108.0,131.3],[108.0,172.0]],["L",[108.0,435.4]],["L",[24.6,435.4]],["L",[24.6,527]],["L",[108.0,527]],["L",[108.0,678.8]],["L",[211.4,678.8]],["L",[211.4,527]],["L",[343.6,527]],["L",[343.6,435.4]],["L",[211.4,435.4]],["L",[211.4,184.6]],["C",[211.4,153.3],[217.0,130.0],[228.3,114.7]],["C",[239.6,99.4],[263.3,91.8],[299.4,91.8]],["L",[340.0,91.8]],["L",[340.0,0]],["Z"]]]}]};
+const S=0.096,TR=-35,NS='http://www.w3.org/2000/svg';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tl(el,T,stops,opts){ // stops: [[seconds,{props},easing?]]
+  const kf=stops.map(([t,p,e])=>Object.assign({offset:Math.min(1,t/T)},p,e?{easing:e}:{}));
+  return el.animate(kf,Object.assign({duration:T*1000,iterations:Infinity},opts||{}));
+}
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const G=DATA.glyphs;let X=0;const POS=G.map(g=>{const p=X;X+=g.adv+TR;return p});const TOTAL=X;
+function mk(host){
+  const w=TOTAL*S,h=(DATA.asc-DATA.desc)*S;
+  const svg=el('svg',{width:w,height:h,viewBox:`0 ${-DATA.asc} ${TOTAL} ${DATA.asc-DATA.desc}`});
+  host.style.verticalAlign=(DATA.desc*S)+'px';host.appendChild(svg);return svg;
+}
+const f1=v=>Math.round(v*10)/10;
+function pathD(cs,j){let s='',i=0;const P=p=>{const q=j?j(p,i++):p;return f1(q[0])+' '+f1(q[1])};
+  for(const c of cs){for(const sg of c){const k=sg[0];
+    if(k==='M')s+='M'+P(sg[1]);else if(k==='L')s+='L'+P(sg[1]);
+    else if(k==='C')s+='C'+P(sg[1])+' '+P(sg[2])+' '+P(sg[3]);else if(k==='Z')s+='Z'}}return s}
+const BLUE='#2F5BFF';
+
+/* ---------- 1 · pen tool ---------- */
+function buildA(host){
+  const svg=mk(host),T=7.6;
+  tl(svg,T,[[0,{opacity:0}],[.15,{opacity:1}],[7.0,{opacity:1}],[7.5,{opacity:0}],[T,{opacity:0}]]);
+  G.forEach((g,gi)=>{
+    const grp=el('g',{transform:`translate(${POS[gi]},0) scale(1,-1)`},svg);
+    const ts=.3+gi*.55,dur=1.5,full=pathD(g.contours);
+    const fill=el('path',{d:full,fill:BLUE,'fill-opacity':0},grp);
+    tl(fill,T,[[0,{fillOpacity:0}],[3.6,{fillOpacity:0}],[4.3,{fillOpacity:1}],[T,{fillOpacity:1}]]);
+    g.contours.forEach(c=>{
+      const dd=pathD([c]);
+      const ln=el('path',{d:dd,fill:'none',stroke:BLUE,'stroke-width':17,'stroke-linejoin':'round',pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1},grp);
+      tl(ln,T,[[0,{strokeDashoffset:1}],[ts,{strokeDashoffset:1}],[ts+dur,{strokeDashoffset:0}],[T,{strokeDashoffset:0}]],{easing:'linear'});
+      const segs=c.filter(s=>s[0]==='C'||s[0]==='L'),n=segs.length;
+      const pts=[c[0][1],...segs.map(sg=>sg[sg.length-1])];
+      const keep=pts.map(()=>false);let lastK=null;
+      pts.forEach((p,k)=>{if(k===pts.length-1&&Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<2)return;
+        if(!lastK||Math.hypot(p[0]-lastK[0],p[1]-lastK[1])>=210){keep[k]=true;lastK=p}});
+      const tools=el('g',{},grp);
+      tl(tools,T,[[0,{opacity:1}],[4.3,{opacity:1}],[4.9,{opacity:0}],[T,{opacity:0}]]);
+      const hdl=(a,h,tt)=>{const L=Math.hypot(h[0]-a[0],h[1]-a[1]);if(L<40)return;
+        const hg=el('g',{opacity:0},tools);
+        el('line',{x1:a[0],y1:a[1],x2:h[0],y2:h[1],stroke:'#8FA8FF','stroke-width':10},hg);
+        el('circle',{cx:h[0],cy:h[1],r:30,fill:'#fff',stroke:BLUE,'stroke-width':13},hg);
+        tl(hg,T,[[0,{opacity:0}],[tt,{opacity:0}],[tt+.18,{opacity:1}],[T,{opacity:1}]]);};
+      pts.forEach((p,k)=>{if(!keep[k])return;const tt=ts+(k/n)*dur;
+        if(k<segs.length&&segs[k][0]==='C')hdl(p,segs[k][1],tt);
+        if(k>0&&segs[k-1][0]==='C')hdl(p,segs[k-1][2],tt);
+        const r=el('rect',{x:p[0]-30,y:p[1]-30,width:60,height:60,fill:'#fff',stroke:BLUE,'stroke-width':14},tools);
+        r.style.transformBox='fill-box';r.style.transformOrigin='center';
+        tl(r,T,[[0,{opacity:0,transform:'scale(.3)'}],[tt,{opacity:0,transform:'scale(.3)'}],[tt+.2,{opacity:1,transform:'scale(1)'}],[T,{opacity:1,transform:'scale(1)'}]]);});
+    });
+  });
+}
+
+/* ---------- 2 · sketch to refined ---------- */
+function buildB(host){
+  const svg=mk(host),T=7.6;
+  const grps=G.map((g,gi)=>{const grp=el('g',{transform:`translate(${POS[gi]},0) scale(1,-1)`},svg);return grp});
+  const fills=G.map((g,gi)=>el('path',{d:pathD(g.contours),fill:BLUE,'fill-opacity':0},grps[gi]));
+  const cols=['#8A99CC','#A9B5DD','#6F80C4'];
+  const sk=G.map((g,gi)=>cols.map((c,p)=>el('path',{d:'',fill:'none',stroke:c,'stroke-width':p===2?11:9,'stroke-linejoin':'round','stroke-linecap':'round',opacity:.85},grps[gi])));
+  const cl=G.map((g,gi)=>el('path',{d:pathD(g.contours),fill:'none',stroke:BLUE,'stroke-width':15,'stroke-linejoin':'round',opacity:0},grps[gi]));
+  const hash=a=>{const h=Math.sin(a)*43758.5453;return (h-Math.floor(h))*2-1};
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  const t0=performance.now();
+  (function frame(now){
+    const tt=((now-t0)/1000)%T,boil=Math.floor(tt*9);
+    const amp=(tt<.7?1:tt<3.6?1-ease((tt-.7)/2.9):0)*95;
+    const skA=tt<.3?tt/.3:tt<3.4?1:tt<4.1?1-(tt-3.4)/.7:0;
+    const fA=tt<3.3?0:tt<4.1?(tt-3.3)/.8:1,clA=tt<3.3?0:tt<4.0?(tt-3.3)/.7:1;
+    const out=tt>7.0?Math.max(0,1-(tt-7.0)/.5):1;
+    svg.style.opacity=tt<.15?tt/.15:out;
+    G.forEach((g,gi)=>{
+      sk[gi].forEach((p,pi)=>{p.setAttribute('d',pathD(g.contours,(pt,i)=>[pt[0]+hash(i*12.9+boil*78.2+pi*37.7+gi*5.1)*amp,pt[1]+hash(i*93.9+boil*11.3+pi*51.3+gi*9.7)*amp]));p.setAttribute('opacity',skA*.85)});
+      fills[gi].setAttribute('fill-opacity',fA);cl[gi].setAttribute('opacity',clA);
+    });
+    requestAnimationFrame(frame);
+  })(performance.now());
+}
+document.querySelectorAll('.wsvg').forEach(h=>{h.dataset.s==='A'?buildA(h):buildB(h)});
+
+/* ---------- 3 · designer nudges the letters ---------- */
+async function buildC(){
+  await document.fonts.ready;
+  const line=document.getElementById('lineC'),Wd=document.getElementById('WC'),L=[...Wd.querySelectorAll('.L')],box=Wd.querySelector('.box'),cur=document.getElementById('curC');
+  const lr=line.getBoundingClientRect();
+  const R=L.map(e=>{const r=e.getBoundingClientRect();return {x:r.left-lr.left+r.width/2,y:r.top-lr.top+r.height*.52}});
+  const mess=[{x:0,y:-14,r:-7,s:1.1,w:760},{x:8,y:14,r:9,s:.95,w:300},{x:-4,y:10,r:-5,s:.82,w:850},{x:-16,y:-6,r:-11,s:1.12,w:420},{x:6,y:-20,r:6,s:.9,w:800}];
+  const T=9.6,tA=i=>.9+i*1.05,drag=.55;
+  const st=m=>({transform:`translate(${m.x}px,${m.y}px) rotate(${m.r}deg) scale(${m.s})`,fontWeight:m.w});
+  const rest={transform:'translate(0,0) rotate(0deg) scale(1)',fontWeight:500};
+  tl(line,T,[[0,{opacity:0}],[.35,{opacity:1}],[8.9,{opacity:1}],[9.3,{opacity:0}],[T,{opacity:0}]]);
+  L.forEach((e,i)=>{const a=tA(i);
+    tl(e,T,[[0,st(mess[i])],[a,st(mess[i])],[a+drag,rest,'cubic-bezier(.3,1.4,.5,1)'],[T,rest]]);});
+  const stops=[[0,{transform:`translate(${line.offsetWidth+40}px,${line.offsetHeight+50}px)`,opacity:0}],[.3,{transform:`translate(${line.offsetWidth+40}px,${line.offsetHeight+50}px)`,opacity:1}]];
+  L.forEach((e,i)=>{const a=tA(i),m=mess[i];
+    stops.push([a-.05,{transform:`translate(${R[i].x+m.x}px,${R[i].y+m.y}px)`,opacity:1},'cubic-bezier(.4,0,.2,1)']);
+    stops.push([a+drag,{transform:`translate(${R[i].x}px,${R[i].y}px)`,opacity:1},'cubic-bezier(.3,1.4,.5,1)']);});
+  stops.push([6.3,{transform:`translate(${line.offsetWidth+40}px,${line.offsetHeight+50}px)`,opacity:1}],[6.6,{transform:`translate(${line.offsetWidth+40}px,${line.offsetHeight+50}px)`,opacity:0}],[T,{transform:`translate(${line.offsetWidth+40}px,${line.offsetHeight+50}px)`,opacity:0}]);
+  tl(cur,T,stops);
+  tl(box,T,[[0,{opacity:0}],[5.9,{opacity:0}],[6.3,{opacity:1}],[T,{opacity:1}]]);
+}
+/* ---------- 4 · weight swell ---------- */
+async function buildD(){
+  await document.fonts.ready;
+  const L=[...document.querySelectorAll('#WD .L')],T=7.2;
+  L.forEach(e=>{const w=e.getBoundingClientRect().width;e.style.cssText='display:inline-flex;justify-content:center;width:'+w+'px'});
+  tl(document.getElementById('lineD'),T,[[0,{opacity:0}],[.3,{opacity:1}],[6.7,{opacity:1}],[7.1,{opacity:0}],[T,{opacity:0}]]);
+  L.forEach((e,i)=>{const a=.5+i*.26;
+    tl(e,T,[[0,{fontWeight:500,transform:'translateY(0) scale(1)'}],[a,{fontWeight:500,transform:'translateY(0) scale(1)'},'ease-in-out'],[a+.55,{fontWeight:880,transform:'translateY(-8px) scale(1.05)'},'ease-in-out'],[a+1.2,{fontWeight:200,transform:'translateY(3px) scale(.97)'},'ease-in-out'],[a+1.9,{fontWeight:500,transform:'translateY(0) scale(1)'}],[T,{fontWeight:500,transform:'translateY(0) scale(1)'}]]);});
+}
+/* ---------- 5 · draft to craft ---------- */
+async function buildE(){
+  await document.fonts.ready;
+  const line=document.getElementById('lineE'),W=document.getElementById('WE'),slot=document.getElementById('slot'),caret=document.getElementById('caret'),box=W.querySelector('.box');
+  const sw=slot.getBoundingClientRect().width;
+  const at=(x)=>{const wr=W.getBoundingClientRect();caret.style.left=(x-wr.left-1)+'px'};
+  const show=(on)=>{caret.style.opacity=on?1:0};
+  for(;;){
+    box.getAnimations().forEach(x=>x.cancel());line.getAnimations().forEach(x=>x.cancel());
+    slot.textContent='d';slot.style.width='';slot.classList.remove('sel');box.style.opacity=0;show(0);
+    line.animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});
+    await sleep(1100);
+    const wr=W.getBoundingClientRect(),sr=slot.getBoundingClientRect(),last=W.querySelectorAll('.L')[4].getBoundingClientRect();
+    at(last.right);show(1);await sleep(900);
+    at(sr.right);await sleep(650);
+    slot.classList.add('sel');at(sr.left);await sleep(800);
+    slot.style.width=sw+'px';slot.textContent='';slot.classList.remove('sel');at(sr.left);await sleep(650);
+    slot.textContent='c';slot.animate([{transform:'scale(.6)',opacity:.2},{transform:'scale(1.08)',opacity:1},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+    slot.style.width='';const nr=slot.getBoundingClientRect();at(nr.right);await sleep(800);
+    show(0);box.animate([{opacity:0},{opacity:1}],{duration:350,fill:'forwards'});await sleep(2900);
+    await line.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}).finished;
+  }
+}
+buildC();buildD();buildE();
+</script></body></html>
