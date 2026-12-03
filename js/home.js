@@ -93,7 +93,7 @@ DC.mount(Component);
       if (!en[0].isIntersecting) return;
       io.disconnect();
       if (used) return;
-      var legs = [[52, 80, 700], [80, 22, 1100], [22, 52, 750]], i = 0, t0 = 0;
+      var legs = [[52, 80, 700], [80, 4, 1400], [4, 52, 950]], i = 0, t0 = 0;
       function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
       function step(t) {
         if (used) return;
