@@ -141,3 +141,9 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .hl-pen i:nth-child(1){left:-.02em;top:.1em}.hl-pen i:nth-child(2){right:-.02em;left:auto;top:.1em;margin-left:0;margin-right:-.085em}
 .hl-pen i:nth-child(3){left:-.02em;bottom:.04em;top:auto;margin-top:0;margin-bottom:-.085em}.hl-pen i:nth-child(4){right:-.02em;left:auto;bottom:.04em;top:auto;margin:0 -.085em -.085em 0}
 .nw{white-space:nowrap}
+
+/* Hero headline: looping glow gradient on "AI" */
+.hl-ai{color:#2F5BFF;background-image:linear-gradient(100deg,#2F5BFF 0%,#7C5CFF 25%,#1FC8F0 50%,#7C5CFF 75%,#2F5BFF 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 4.5s linear infinite,hlglow 4.5s ease-in-out infinite;padding:0 .02em}
+@keyframes hlai{to{background-position:200% 0}}
+@keyframes hlglow{0%,100%{filter:drop-shadow(0 0 .12em rgba(47,91,255,.55))}33%{filter:drop-shadow(0 0 .2em rgba(124,92,255,.7))}66%{filter:drop-shadow(0 0 .2em rgba(31,200,240,.65))}}
+@media (prefers-reduced-motion:reduce){.hl-ai{animation:none;background-position:30% 0;filter:drop-shadow(0 0 .12em rgba(47,91,255,.4))}}
