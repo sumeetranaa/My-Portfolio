@@ -25,7 +25,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cv img{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
 .cv:hover img{transform:scale(1.05)}
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:24px;align-items:stretch}
-@media (min-width:900px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.wk:not(:has(.cv:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px) and (max-width:1199px){.wk{gap:16px;--CARDP-r:18px 18px 20px;--CARDX:18px;--CARDT:21px}.wk .chip,.wk .cv span[style*="border-radius:999px"]{font-size:13px!important;padding:6px 11px!important}}
 .arr{display:inline-block;transition:transform .3s}
 .usep{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 16px;border-radius:999px;background:#2F5BFF;color:#fff;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 16px rgba(47,91,255,.25);transition:transform .25s cubic-bezier(.3,1.5,.4,1),box-shadow .3s}
