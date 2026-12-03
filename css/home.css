@@ -156,8 +156,8 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .hl-pen{position:relative;display:inline-block;padding:0 .08em}
 .hl-pen:before{content:"";position:absolute;left:-.02em;right:-.02em;top:.1em;bottom:.04em;border:1.4px solid currentColor}
 .hl-pen i{position:absolute;width:.17em;height:.17em;margin:-.085em 0 0 -.085em;background:#fff;border:2px solid currentColor;box-sizing:border-box}
-.hl-pen i:nth-child(1){left:-.02em;top:.1em}.hl-pen i:nth-child(2){right:-.02em;left:auto;top:.1em;margin-left:0;margin-right:-.085em}
-.hl-pen i:nth-child(3){left:-.02em;bottom:.04em;top:auto;margin-top:0;margin-bottom:-.085em}.hl-pen i:nth-child(4){right:-.02em;left:auto;bottom:.04em;top:auto;margin:0 -.085em -.085em 0}
+.hl-pen i:nth-of-type(1){left:-.02em;top:.1em}.hl-pen i:nth-of-type(2){right:-.02em;left:auto;top:.1em;margin-left:0;margin-right:-.085em}
+.hl-pen i:nth-of-type(3){left:-.02em;bottom:.04em;top:auto;margin-top:0;margin-bottom:-.085em}.hl-pen i:nth-of-type(4){right:-.02em;left:auto;bottom:.04em;top:auto;margin:0 -.085em -.085em 0}
 .nw{white-space:nowrap}
 
 /* Hero headline: looping glow gradient on "AI" */
@@ -165,3 +165,13 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 @keyframes hlai{from{background-position:100% 0,0 0}to{background-position:0% 0,200% 0}}
 
 @media (prefers-reduced-motion:reduce){.hl-ai{animation:none;background-position:60% 0,30% 0}}
+
+/* hero: "craft" is nudged into place by a cursor, once, then the pen-tool box closes around it */
+.hl-pen:before,.hl-pen i{transition:opacity .45s}
+.hl-pen.crafting:before,.hl-pen.crafting i{opacity:0}
+.hl-pen .cl{display:inline-flex;justify-content:center}
+.hl-pen .srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.crafter{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:4;will-change:transform}
+.crafter svg{display:block;width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(20,40,120,.3))}
+.crafter b{position:absolute;left:18px;top:22px;font:500 13px/1 'Onest',system-ui,sans-serif;letter-spacing:0;color:#fff;background:#2F5BFF;border-radius:999px;padding:6px 11px;white-space:nowrap}
+@media (max-width:899px){.crafter svg{width:20px;height:20px}.crafter b{font-size:11px;padding:5px 9px;left:14px;top:17px}}
