@@ -169,3 +169,29 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 :root{--BAW:288px;--BIG:68px;--BODY:20px;--BODYM:22px;--BRF:64px;--CARDH:380px;--COLW:92px;--CP:34px;--DGM:64px;--DOTA:44px;--DOTW:24px;--DW:232px;--GAP:36px;--GAPL:56px;--H:54px;--H1:74px;--HDR:12px;--HON:19px;--MID:46px;--PAD:56px;--PADV:40px;--RH:470px;--RPAD:22px;--SGP-r:9px 16px;--SM:30px;--SPC-r:110px 1fr 56px 52px;--STH:190px;--STO:270px;--SWH:54px;--TCOLS-r:12;--TRW:296px;--TSA-r:3}
 @media (max-width:899px){:root{--BAW:232px;--BIG:40px;--BODY:15px;--BODYM:15px;--BRF:24px;--CARDH:0px;--COLW:52px;--CP:20px;--DGM:28px;--DOTA:20px;--DOTW:10px;--DW:240px;--GAP:18px;--GAPL:24px;--H:26px;--H1:34px;--HDR:10px;--HON:16px;--MID:28px;--PAD:20px;--PADV:18px;--RH:380px;--RPAD:18px;--SGP-r:13px 16px;--SM:22px;--SPC-r:84px 1fr 40px 48px;--STH:0px;--STO:0px;--SWH:34px;--TCOLS-r:2;--TRW:232px;--TSA-r:1}}
+
+/* mobile polish: touch targets, wrapping and palette layout (under 900px) */
+@media (max-width:899px){
+  .ul{position:relative}
+  .ul:before{content:"";position:absolute;inset:-14px -6px}
+  .icb{width:44px;height:44px}
+  .tgl{min-height:44px}
+  .dv .th:before{content:"";position:absolute;inset:-10px -6px}
+  .palr{flex-direction:column;align-items:stretch!important;gap:8px!important}
+  .palr>.mono{width:auto!important}
+  .palw{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px!important}
+  .swt{min-width:0;height:44px}
+  :root{--SPC-r:84px minmax(0,1fr) 40px 48px}
+  .spb,.sps{max-width:100%}
+  .spr>.mono{min-width:0}
+  [aria-label^="Three real screens"]{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  [aria-label^="Three real screens"]>.dvw{scroll-snap-align:start}
+}
+@media (max-width:380px){
+  :root{--SPK-r:1.1;--SPC-r:72px minmax(0,1fr) 34px 40px}
+  .spr{gap:8px}
+}
+@media (max-width:899px){
+  .si{padding-bottom:72px}
+  .area.more:after{height:88px;background:linear-gradient(rgba(255,255,255,0),#fff 60%);content:"\2193  Scroll";content:"\2193  Scroll" / "";display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font:500 11px/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6A7080}
+}
