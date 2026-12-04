@@ -39,6 +39,22 @@
 
 /* Overview swatches must fit their own card, including the longer Neutral ramp. */
 .overview-palette .palw{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(24px,1fr));gap:6px!important}
-.overview-palette .swt{width:100%;min-width:0}
+.overview-palette .swt{width:100%;min-width:0;height:40px}
 @media (max-width:1100px){.overview-foundations{display:grid!important;grid-template-columns:minmax(0,1fr);gap:24px!important}}
 @media (max-width:899px){.overview-palette .palw{grid-template-columns:repeat(auto-fit,minmax(32px,1fr))}}
+
+/* Compact overview demos share a height; shade details appear only on demand. */
+.overview-foundations{align-items:stretch!important}
+.overview-foundations>div{display:flex}
+.overview-foundations>div>.card{width:100%;min-width:0;padding:24px!important}
+.overview-palette{position:relative;display:flex;flex-direction:column}
+.overview-palette .palette-ramps{flex:1;justify-content:space-between;gap:16px!important}
+.overview-palette .palr>.mono{font-size:12px!important}
+.overview-palette .swt.on{box-shadow:none!important;outline:1.5px solid #0B0D12;outline-offset:2px;transform:none}
+.overview-palette .swt:hover{transform:translateY(-2px)}
+.overview-foundations .token-scale{display:flex;flex-direction:column}
+.overview-foundations .token-scale>.sg{align-self:flex-start}
+.palette-tooltip{position:absolute;z-index:20;display:flex;align-items:center;gap:10px;max-width:calc(100% - 16px);padding:8px 10px;border-radius:7px;background:#0B0D12;color:#fff;font-size:12px;line-height:1.3;white-space:nowrap;box-shadow:0 6px 16px rgba(11,13,18,.14)}
+.palette-tooltip-hex{font-family:'Geist Mono',monospace;font-size:11px;color:#CBD1DF}
+@media (max-width:1100px){.overview-palette .palette-ramps{flex:none}}
+@media (max-width:899px){.overview-foundations>div>.card{padding:20px!important}.overview-palette .swt{height:44px}}
