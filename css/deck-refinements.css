@@ -3,14 +3,13 @@
 .is-deck .rejected-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
 .is-deck .rejected-direction{padding:28px;border-radius:20px;display:flex;flex-direction:column;gap:24px}
 .is-deck .rejected-direction header .mono{color:#6A7080}
-.is-deck .rejected-direction h3{font-size:28px;line-height:1.15;letter-spacing:-.025em;font-weight:600;margin:10px 0 0;min-height:2.3em}
-.is-deck .rejected-body{display:grid;grid-template-columns:176px minmax(0,1fr);gap:28px;align-items:start}
-.is-deck .rejected-screen{display:block;width:176px;height:auto;border-radius:12px}
+.is-deck .rejected-direction h3{font-size:24px;line-height:1.2;letter-spacing:-.025em;font-weight:600;margin:10px 0 0}
+.is-deck .rejected-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.is-deck .rejected-screen{display:block;width:200px;height:auto;border-radius:12px}
 .is-deck .rejected-findings{font-size:19px;line-height:1.45;color:#3C4150}
 .is-deck .rejected-findings p{margin:0 0 20px}
-.is-deck .rejected-result{display:block;font-size:30px;font-weight:600;color:#2F5BFF;line-height:1.15;margin-bottom:8px;letter-spacing:-.025em}
+.is-deck .rejected-findings strong{font-weight:600}
 .is-deck .rejected-findings .rejected-lesson{border-top:1px solid #DCE1EA;padding-top:20px;margin:24px 0 0}
-.is-deck .rejected-verdict{font-size:23px;line-height:1.35;font-weight:500;color:#0B0D12}
 .is-deck .rejected-schedule{font-size:16px;line-height:1.45;color:#6A7080;margin:20px 0 0}
 .is-deck .rejected-schedule strong{color:#3C4150;font-weight:600}
 
@@ -22,6 +21,7 @@
 
 .is-deck .variable-collections{gap:20px!important}
 .is-deck .variable-collections .vcc{padding:22px 24px;min-height:122px;text-align:left}
+.is-deck .variable-collections .vcc.on{background:#fff;color:#0B0D12;border-color:#2F5BFF}
 .is-deck .variable-breakdown{margin-top:36px!important;gap:32px 40px!important}
 .is-deck .variable-breakdown>div>div:first-child{font-size:16px!important}
 .is-deck .variable-breakdown .vgb{margin-top:12px}
@@ -45,7 +45,6 @@
 .is-deck .token-scale .spr{flex:1;padding:6px 0!important;min-height:36px}
 .is-deck .foundation-notes{display:grid;grid-template-rows:1fr 1fr;gap:20px;min-width:0}
 .is-deck .foundation-notes>.card{padding:24px 28px!important}
-.is-deck .icon-unit{font-size:18px;margin-left:12px;color:#6A7080}
 .is-deck .foundation-footnote{font-size:15px;line-height:1.55;color:#6A7080;margin-top:20px!important}
 
 .is-deck .handover-layout{gap:24px!important;margin-top:36px!important}
@@ -61,6 +60,7 @@
 
 @media (min-width:900px){
   .is-deck .sl{overflow:clip}
+  .is-deck .rejected-direction h3{white-space:nowrap}
   .is-deck .workflow-conclusion{white-space:nowrap;font-size:26px!important}
   .is-deck .foundations-grid{height:468px}
   .is-deck .proof-points{padding-top:36px}
@@ -72,8 +72,6 @@
   .is-deck .rejected-body{grid-template-columns:132px minmax(0,1fr);gap:20px}
   .is-deck .rejected-screen{width:132px}
   .is-deck .rejected-findings{font-size:16px}
-  .is-deck .rejected-result{font-size:27px}
-  .is-deck .rejected-verdict{font-size:20px}
   .is-deck .rejected-schedule{font-size:15px}
   .is-deck .semantic-preview{padding:20px!important}
   .is-deck .semantic-preview-header{flex-wrap:wrap;gap:12px;margin-bottom:20px}
@@ -103,5 +101,5 @@
 }
 @media (max-width:520px){
   .is-deck .rejected-body{grid-template-columns:1fr;gap:24px}
-  .is-deck .rejected-screen{width:164px;justify-self:center}
+  .is-deck .rejected-screen{width:184px;justify-self:center}
 }
