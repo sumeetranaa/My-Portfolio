@@ -86,7 +86,7 @@ class Component extends DCLogic {
 
     const rx = [
       'Four layers. Change a value in one place and everything above follows.',
-      'The agent proposes. Nothing is built until I approve it.',
+      'I approve the direction. A section is complete only when it passes the gates I set.',
       'The file reads in the order the system was built.',
       'Three collections, mapped onto the four layers.',
       'Build, measure, report, revise, until it passes.'
@@ -100,7 +100,7 @@ class Component extends DCLogic {
     ];
     const cl = [
       'Binds components to semantic tokens only. 65 of 65 button tokens resolve through the semantic layer, 0 raw values.',
-      'Proposes, then waits. It builds a section only after I sign off.',
+      'Builds the approved section, checks every gate and reports failures to me. I redirect the next pass.',
       'Builds one band at a time, foundations before components.',
       'Declares the variables into these three collections, through Figma MCP.',
       'Measures every build against the standard and reports each failure before revising.'
