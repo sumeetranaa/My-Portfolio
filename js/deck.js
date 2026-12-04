@@ -43,11 +43,11 @@
       if (area.classList.contains('more') !== more) area.classList.toggle('more', more);
     }
 
-    /* wide screens: scale the 1440 x 764 slide stage to fit the space between the two bars */
+    /* Wide screens: fit the slide into the full area above the bottom navigation. */
     function fit() {
       var a = document.querySelector('.area');
       if (!a) return;
-      var s = window.innerWidth >= 900 ? Math.min(a.clientWidth / 1440, a.clientHeight / 764, 1.2) : 1;
+      var s = window.innerWidth >= 900 ? Math.min(a.clientWidth / 1440, a.clientHeight / 764) : 1;
       document.documentElement.style.setProperty('--s', s.toFixed(4));
     }
 
@@ -62,6 +62,8 @@
       after: function (vals, c) {
         latest = vals; comp = c;
         var i = c.state.i;
+        document.querySelector('[data-on-click="goPrev"]').disabled = i === 0;
+        document.querySelector('[data-on-click="goNext"]').disabled = i === n - 1;
         Array.prototype.forEach.call(document.querySelectorAll('.sl'), function (el, k) {
           var on = k === i;
           if (el.inert === on) el.inert = !on;
