@@ -24,3 +24,21 @@
 }
 @media (max-width:899px) and (max-height:650px){.component-preview{position:relative;top:auto}}
 @media (prefers-reduced-motion:reduce){.is-deck .sl{scroll-behavior:auto}}
+
+/* Shared scale: fixed text columns and a flexible, proportionate graphic track. */
+.token-scale{--SPC-r:110px minmax(0,1fr) 56px 52px;min-width:0}
+.token-scale .spr{column-gap:12px}
+.token-scale .spr>.mono{min-width:0;white-space:nowrap}
+.token-scale .spb,.token-scale .sps{min-width:0;max-width:100%}
+.token-scale .sps{height:auto;aspect-ratio:1}
+@media (max-width:899px){.token-scale{--SPC-r:84px minmax(0,1fr) 40px 48px}}
+@media (max-width:480px){.token-scale{--SPC-r:72px minmax(0,1fr) 34px 40px}.token-scale .spr{column-gap:8px}}
+
+/* Fitted-slide metadata keeps its readable size; reserve matching text widths. */
+@media (min-width:900px){.is-deck .token-scale{--SPC-r:max(110px,calc(58px / var(--s,1))) minmax(0,1fr) max(56px,calc(28px / var(--s,1))) max(52px,calc(36px / var(--s,1)))}}
+
+/* Overview swatches must fit their own card, including the longer Neutral ramp. */
+.overview-palette .palw{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(24px,1fr));gap:6px!important}
+.overview-palette .swt{width:100%;min-width:0}
+@media (max-width:1100px){.overview-foundations{display:grid!important;grid-template-columns:minmax(0,1fr);gap:24px!important}}
+@media (max-width:899px){.overview-palette .palw{grid-template-columns:repeat(auto-fit,minmax(32px,1fr))}}
