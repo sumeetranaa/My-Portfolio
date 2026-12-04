@@ -39,7 +39,7 @@
       var area = document.querySelector('.area'), sl = document.querySelector('.sl.on');
       if (!area || !sl) return;
       /* a slide that scrolls (phones) must be reachable by keyboard */
-      var scrolls = sl.scrollHeight - sl.clientHeight > 2;
+      var scrolls = window.innerWidth < 900 && sl.scrollHeight - sl.clientHeight > 2;
       if (scrolls) sl.setAttribute('tabindex', '0'); else sl.removeAttribute('tabindex');
       var more = sl.scrollHeight - sl.scrollTop - sl.clientHeight > 12;
       if (area.classList.contains('more') !== more) area.classList.toggle('more', more);

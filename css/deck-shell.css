@@ -1,22 +1,20 @@
-/* Shared slideshow chrome: the slide owns the screen above one navigation bar. */
+/* One navigation bar beneath the full slideshow canvas. */
 .is-deck .deck{--top:0px;--bot:calc(64px + env(safe-area-inset-bottom,0px));--deck-nav-inset:24px}
-.is-deck .deck-back{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(var(--deck-nav-inset),env(safe-area-inset-left,0px));z-index:10;display:grid;place-items:center;width:44px;height:44px;border:1px solid #E1E5EE;border-radius:50%;background:rgba(255,255,255,.94);color:#3C4150;box-shadow:0 3px 12px rgba(11,13,18,.06);transition:color .2s,border-color .2s}
-.is-deck .deck-back:hover{border-color:#2F5BFF}
-.is-deck .deck-back svg{width:18px;height:18px;color:#0B0D12}
-.is-deck .bot{display:grid;grid-template-columns:1fr minmax(0,1fr) 1fr;gap:24px;padding-left:max(var(--deck-nav-inset),env(safe-area-inset-left,0px));padding-right:max(var(--deck-nav-inset),env(safe-area-inset-right,0px))}
-.is-deck .bot>.nv:first-child{justify-self:start}
-.is-deck .bot>.nv:last-child{justify-self:end}
+.is-deck .bot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;padding-left:max(var(--deck-nav-inset),env(safe-area-inset-left,0px));padding-right:max(var(--deck-nav-inset),env(safe-area-inset-right,0px))}
+.is-deck .deck-close{justify-self:start;gap:8px;padding:11px 14px;min-height:44px;font-size:15px;white-space:nowrap}
+.is-deck .deck-close svg{width:18px;height:18px;flex:none;color:#0B0D12}
 .is-deck .deck-count{justify-self:center;color:#6A7080;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
-@media (min-width:900px){
-  /* Keep the floating control outside the slide's text, even on short screens. */
-  .is-deck .si{padding-left:max(var(--PAD),calc(80px / var(--s,1)))}
-}
+.is-deck .deck-actions{display:flex;align-items:center;justify-self:end;gap:10px}
+.is-deck .deck-prev{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none}
+.is-deck .deck-prev svg{width:18px;height:18px}
+.is-deck .deck-next{min-height:44px;min-width:72px;justify-content:center;padding:11px 18px;font-size:15px}
 @media (max-width:899px){
   .is-deck .deck{--deck-nav-inset:16px}
-  .is-deck .sl{padding-top:max(72px,calc(env(safe-area-inset-top,0px) + 60px))}
-  .is-deck .bot{gap:16px}
+  .is-deck .sl{padding-top:max(var(--PADV),env(safe-area-inset-top,0px))}
 }
 @media (max-width:480px){
-  .is-deck .bot{gap:12px}
-  .is-deck .bot>.nv{padding:12px!important;font-size:14px!important;min-height:44px}
+  .is-deck .bot{gap:8px}
+  .is-deck .deck-actions{gap:8px}
+  .is-deck .deck-close{padding:11px 8px;font-size:14px}
+  .is-deck .deck-next{min-width:56px;padding:11px 12px;font-size:14px}
 }
