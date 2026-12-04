@@ -14,6 +14,11 @@
   var lerp = function (a, b, p) { return a + (b - a) * p; };
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
 
+  // if the stylesheet is stale or missing, leave the plain headline alone
+  var probe = document.createElement('div'); probe.className = 'cp-layer'; stage.appendChild(probe);
+  var okCss = getComputedStyle(probe).position === 'absolute'; stage.removeChild(probe);
+  if (!okCss) return;
+
   // the word stays in the headline, invisible, so the letters can be measured in place and the heading still reads "craft"
   var word = 'craft';
   [].slice.call(hl.childNodes).forEach(function (n) { hl.removeChild(n); });
