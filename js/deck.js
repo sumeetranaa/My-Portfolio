@@ -25,11 +25,13 @@
       }, { passive: true });
       area.addEventListener('touchend', function (e) {
         if (!ok) return;
+        ok = false;
         var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           if (dx < 0) latest.goNext(); else latest.goPrev();
         }
       }, { passive: true });
+      area.addEventListener('touchcancel', function () { ok = false; }, { passive: true });
     }
 
     /* a soft fade at the bottom of the slide says "there is more below" */
@@ -37,7 +39,7 @@
       var area = document.querySelector('.area'), sl = document.querySelector('.sl.on');
       if (!area || !sl) return;
       /* a slide that scrolls (phones) must be reachable by keyboard */
-      var scrolls = window.innerWidth < 900 && sl.scrollHeight - sl.clientHeight > 2;
+      var scrolls = sl.scrollHeight - sl.clientHeight > 2;
       if (scrolls) sl.setAttribute('tabindex', '0'); else sl.removeAttribute('tabindex');
       var more = sl.scrollHeight - sl.scrollTop - sl.clientHeight > 12;
       if (area.classList.contains('more') !== more) area.classList.toggle('more', more);

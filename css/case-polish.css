@@ -1,0 +1,34 @@
+/* Refinement of the existing case-study system; the home page is unchanged. */
+.is-deck .si .big{letter-spacing:-.04em}
+.is-deck .si .mono{font-size:max(12px,calc(11px / var(--s,1)))!important}
+.is-deck .sl{scrollbar-width:thin;scrollbar-color:#CBD1DF transparent;scroll-padding-block:24px}
+.is-deck .sl:focus-visible{outline-offset:-4px}
+.palette-selection{isolation:isolate}
+.component-preview,.component-controls{min-width:0}
+.component-controls .sg{max-width:100%}
+.case-author-label{font-size:12px!important}
+.sg button:disabled,.tgl:disabled{cursor:default}
+/* Keep evidence readable when the available presentation canvas is small. */
+@media (min-width:900px) and (max-height:779px),(min-width:900px) and (max-width:1199px){
+  .is-deck .deck{--s:1;--BODY:18px;--BODYM:19px;--BODYL:23px;--H:42px;--H1:56px;--BIG:54px;--MID:36px;--SM:26px;--SM2:20px;--GAP:28px;--GAPL:36px;--GAP2:22px;--CP:26px;--CARDH:280px;--STO:210px;--STH:150px;--BRF:40px;--DW:208px;--DW2:210px;--TRW:240px;--PALP:28px;--PANH:220px;--STGH:180px}
+  .is-deck .sl{padding:28px 32px 40px 80px;overflow-y:auto;align-items:stretch;justify-content:flex-start}
+  .is-deck .si{flex:1 0 auto;width:100%;max-width:1440px;height:auto;min-height:100%;padding:0;transform:none}
+  .is-deck .sl:first-child .si{justify-content:center}
+  .component-preview{position:sticky;top:24px}
+  .is-deck .area.more:after{content:"Scroll to continue";display:flex;align-items:flex-end;justify-content:center;height:48px;padding-bottom:8px;background:linear-gradient(transparent,#fff 80%);font:500 11px/1 'Geist Mono',monospace;letter-spacing:.04em;color:#6A7080}
+}
+@media (max-width:899px){
+  .is-deck .si .mono{font-size:12px!important}
+  .is-deck .sl{overscroll-behavior-y:contain}
+  .palette-editor{display:flex;flex-direction:column;isolation:isolate}
+  .palette-selection{position:sticky;top:64px;z-index:3;order:-1;margin:0 0 18px!important;padding:0 0 14px!important;border-top:0!important;border-bottom:1px solid #E1E5EE;background:#F3F5F9}
+  .component-preview{order:-1;position:sticky;top:64px;z-index:4;flex-basis:100%!important}
+  .is-deck .component-preview,.is-deck .palette-selection{top:0}
+  .component-preview>.card{gap:8px!important;padding:12px!important}
+  .component-preview .component-stage{min-height:88px!important;padding:12px!important}
+  .component-preview [data-t="bTitle"]{font-size:15px}
+  .component-controls{flex-basis:100%!important}
+  .component-controls-grid{gap:20px 24px!important}
+}
+@media (max-width:899px) and (max-height:650px){.component-preview{position:relative;top:auto}}
+@media (prefers-reduced-motion:reduce){.is-deck .sl{scroll-behavior:auto}}
