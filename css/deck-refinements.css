@@ -6,7 +6,7 @@
 .is-deck .rejected-direction h3{font-size:24px;line-height:1.2;letter-spacing:-.025em;font-weight:600;margin:10px 0 0}
 .is-deck .rejected-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
 .is-deck .rejected-screen{display:block;width:200px;height:auto;border-radius:12px}
-.is-deck .rejected-findings{font-size:19px;line-height:1.45;color:#3C4150}
+.is-deck .rejected-findings{padding-top:16px;font-size:19px;line-height:1.45;color:#3C4150}
 .is-deck .rejected-findings p{margin:0 0 20px}
 .is-deck .rejected-findings strong{font-weight:600}
 .is-deck .rejected-findings .rejected-lesson{border-top:1px solid #DCE1EA;padding-top:20px;margin:24px 0 0}
@@ -101,5 +101,6 @@
 }
 @media (max-width:520px){
   .is-deck .rejected-body{grid-template-columns:1fr;gap:24px}
+  .is-deck .rejected-findings{padding-top:0}
   .is-deck .rejected-screen{width:184px;justify-self:center}
 }
