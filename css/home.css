@@ -196,7 +196,9 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 
 /* ---- mobile polish: wrapping, tap targets and card rhythm (below 900px) ---- */
 @media (max-width:899px){
-  :root{--H1:clamp(34px,calc((100vw - 40px)/8.05),56px);--XB:0px;--PAD:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  :root{--H1:clamp(48px,12.8vw,64px);--XB:0px;--PAD:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  #top .hero-phrase{display:block}
+  #top{--SUBM:24px;--HEROP-r:36px var(--PAD) 12px}
   .topnav{gap:8px!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
   .brand{min-width:0;padding:12px 0}
   .nav-burger{flex:none}
