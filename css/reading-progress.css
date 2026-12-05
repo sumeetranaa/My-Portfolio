@@ -1,0 +1,13 @@
+/* Hide only the page scrollbar; embedded previews retain their own scrolling. */
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10000;
+  height: 2px;
+  background: #000;
+  pointer-events: none;
+  transform: scaleX(var(--page-progress, 0));
+  transform-origin: left center;
+}

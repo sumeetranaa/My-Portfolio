@@ -161,11 +161,12 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .hl-pen i:nth-of-type(3){left:-.02em;bottom:.04em;top:auto;margin-top:0;margin-bottom:-.085em}.hl-pen i:nth-of-type(4){right:-.02em;left:auto;bottom:.04em;top:auto;margin:0 -.085em -.085em 0}
 .nw{white-space:nowrap}
 
-/* Hero headline: looping glow gradient on "AI" */
-.hl-ai{color:#7A4DF0;background-image:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.24) 50%,transparent 66%),linear-gradient(100deg,#6B4CF5 0%,#7F47F0 24%,#9A40F2 48%,#B03FE6 58%,#7F47F0 78%,#6B4CF5 100%);background-size:300% 100%,200% 100%;background-position:100% 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 4.2s linear infinite;padding:0 .02em}
-@keyframes hlai{from{background-position:100% 0,0 0}to{background-position:0% 0,200% 0}}
+/* Liquid lava stays inside the glyphs, including their counters. */
+#top{--ai-gradient:radial-gradient(ellipse at 20% 25%,#ff9c2f 0%,transparent 53%),radial-gradient(ellipse at 75% 70%,#ff368b 0%,transparent 55%),linear-gradient(115deg,#bd165d,#f74635,#df1e79)}
+.hl-ai{color:#df1e79;background-image:var(--ai-gradient);background-size:230% 200%,250% 220%,200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 5.5s ease-in-out infinite alternate;padding:0 .02em}
+@keyframes hlai{from{background-position:0% 0%,100% 100%,0% 50%}to{background-position:100% 80%,0% 20%,100% 50%}}
 
-@media (prefers-reduced-motion:reduce){.hl-ai{animation:none;background-position:60% 0,30% 0}}
+@media (prefers-reduced-motion:reduce){.hl-ai{animation:none;background-position:50% 40%,50% 60%,50% 50%}}
 
 /* hero: "craft" (js/craft.js). The word is measured in place and hidden; loose letters, the frame and Sumeet's cursor are drawn on a layer over the hero */
 #top{position:relative}
@@ -175,10 +176,9 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .cp-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
 .cp-L{position:absolute;left:0;top:0;font-weight:600;line-height:1.02;letter-spacing:-.038em;white-space:pre;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:left;backface-visibility:hidden}
 .cp-L>span{position:absolute;left:0;top:0;display:block}
-.cp-L .g{position:relative;color:#7A4DF0;background-image:linear-gradient(100deg,#6B4CF5 0%,#7F47F0 24%,#9A40F2 48%,#B03FE6 58%,#7F47F0 78%,#6B4CF5 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:cpg 4.2s linear infinite;transition:opacity .28s}
+.cp-L .g{position:relative;color:#df1e79;background-image:var(--ai-gradient);background-size:230% 200%,250% 220%,200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 5.5s ease-in-out infinite alternate;transition:opacity .28s}
 .cp-L .b{color:#2F5BFF;opacity:0;transition:opacity .28s}
 .cp-L.blue .g{opacity:0}.cp-L.blue .b{opacity:1}
-@keyframes cpg{from{background-position:0 0}to{background-position:200% 0}}
 .cp-frame{position:absolute;left:0;top:0;border:1.5px solid #2F5BFF;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .3s}
 .cp-frame.on{opacity:1}
 .cp-frame:focus-visible{outline:2px solid #2F5BFF;outline-offset:4px}
@@ -220,5 +220,10 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 /* generous invisible hit areas on the contact links, without moving them */
 #contact .mail,#contact a.ul{position:relative}
 #contact .mail:before,#contact a.ul:before{content:"";position:absolute;inset:-11px -6px}
-/* colour roles: blue = Sumeet the designer (craft, cursor), rust = writer (About), violet = AI */
+/* colour roles: blue = Sumeet the designer (craft, cursor), rust = writer (About), orange-pink = AI */
 .hl-pen{color:#2F5BFF}
+
+/* Let the artwork sit on the same surface as its project caption. */
+.cv{--project-card-bg:#F3F5F9;background:var(--project-card-bg)}
+.project-thumbnail{background:var(--project-card-bg)!important;isolation:isolate}
+.project-thumbnail>img{mix-blend-mode:darken;filter:brightness(1.05)}
