@@ -174,12 +174,14 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .hl-pen .cs{display:inline-block;visibility:hidden}
 .hl-pen .srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cp-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.cp-fragments{position:absolute;inset:0;pointer-events:none}
+.cp-shard{position:absolute;display:block;background:#2F5BFF;transform-origin:center;pointer-events:none}
 .cp-L{position:absolute;left:0;top:0;font-weight:600;line-height:1.02;letter-spacing:-.038em;white-space:pre;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:left;backface-visibility:hidden}
 .cp-L>span{position:absolute;left:0;top:0;display:block}
 .cp-L .g{position:relative;color:#df1e79;background-image:var(--ai-gradient);background-size:230% 200%,250% 220%,200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 5.5s ease-in-out infinite alternate;transition:opacity .28s}
 .cp-L .b{color:#2F5BFF;opacity:0;transition:opacity .28s}
 .cp-L.blue .g{opacity:0}.cp-L.blue .b{opacity:1}
-.cp-frame{position:absolute;left:0;top:0;border:1.5px solid #2F5BFF;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .3s}
+.cp-frame{position:absolute;left:0;top:0;border:1.5px solid #2F5BFF;pointer-events:auto;cursor:pointer;opacity:0}
 .cp-frame.on{opacity:1}
 .cp-frame:focus-visible{outline:2px solid #2F5BFF;outline-offset:4px}
 .cp-frame .h{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;opacity:0;transition:opacity .3s}

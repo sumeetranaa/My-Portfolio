@@ -27,6 +27,8 @@
   var sr = el('span', 'srt', hl); sr.textContent = word;
 
   var layer = el('div', 'cp-layer', stage); layer.setAttribute('aria-hidden', 'false');
+  var fragments = el('div', 'cp-fragments', layer); fragments.setAttribute('aria-hidden', 'true');
+  var breaking = false, releaseTimer = 0, looseOffsets = null;
   var ready = false, tweens = [], token = 0, timer = 0, visible = true, started = false, last = performance.now();
   var cur = { x: 0, y: 0 }, frame = null, frameOn = false, drag = null, spread = 0, W = 0, H = 0, fs = 72;
   var slots, home, ink, gT, gB, gX, base;
@@ -87,7 +89,10 @@
   // ------------------------------------------------------------ time
   function tween(ms, fn, ease) { var tk = token; return new Promise(function (res, rej) { tweens.push({ t0: performance.now(), d: ms, fn: fn, ease: ease || easeIO, res: res, rej: rej, tk: tk }); }); }
   function wait(ms) { return tween(ms, function () {}, function (t) { return t; }); }
-  function cancel() { token++; clearTimeout(timer); var t = tweens; tweens = []; t.forEach(function (x) { x.rej(CANCEL); }); }
+  function clearFragments() {
+    [].slice.call(fragments.children).forEach(function (piece) { piece.getAnimations().forEach(function (animation) { animation.cancel(); }); piece.remove(); });
+  }
+  function cancel() { token++; clearTimeout(timer); clearTimeout(releaseTimer); breaking = false; clearFragments(); var t = tweens; tweens = []; t.forEach(function (x) { x.rej(CANCEL); }); }
   function later(ms) { var tk = token; clearTimeout(timer); timer = setTimeout(function () { if (tk === token) run(); }, ms); }
   function moveTo(target, ms) { var sx = cur.x, sy = cur.y; return tween(ms, function (p) { var t = target(); cur.x = lerp(sx, t.x, p); cur.y = lerp(sy, t.y, p); }); }
 
@@ -175,18 +180,57 @@
   }
   function begin() {
     letters.forEach(function (l, i) { l.x = l.rx = slots[i].x; l.y = l.ry = slots[i].y; l.r = l.rr = 0; });
-    knock(1); later(1100);
+    knock(1);
+    looseOffsets = letters.map(function (l, i) { return { x: (l.tx - slots[i].x) / fs, y: (l.ty - slots[i].y) / fs, r: l.tr }; });
+    later(1100);
+  }
+  function shatterFrame() {
+    var f = frame, edges = [[[0, 0], [f.w, 0]], [[f.w, 0], [f.w, f.h]], [[f.w, f.h], [0, f.h]], [[0, f.h], [0, 0]]];
+    var index = 0;
+    edges.forEach(function (edge, side) {
+      for (var n = 0; n < 5; n++) {
+        var vertical = side % 2 === 1, length = (vertical ? f.h : f.w) / 5;
+        var x = edge[0][0] + (edge[1][0] - edge[0][0]) * n / 5;
+        var y = edge[0][1] + (edge[1][1] - edge[0][1]) * n / 5;
+        var piece = el('i', 'cp-shard', fragments);
+        piece.style.left = (f.x + x - (side === 2 ? length : 0)) + 'px';
+        piece.style.top = (f.y + y - (side === 3 ? length : 0)) + 'px';
+        piece.style.width = (vertical ? 1.5 : Math.max(1, length - .7)) + 'px';
+        piece.style.height = (vertical ? Math.max(1, length - .7) : 1.5) + 'px';
+        var cx = x + (vertical ? 0 : (side === 2 ? -1 : 1) * length / 2);
+        var cy = y + (vertical ? (side === 3 ? -1 : 1) * length / 2 : 0);
+        var dx = (cx - f.w / 2) * .45, dy = (cy - f.h / 2) * .65;
+        var angle = (index % 2 ? 1 : -1) * (28 + index * 4);
+        var animation = piece.animate([
+          { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+          { transform: 'translate(' + dx * .4 + 'px,' + dy * .3 + 'px) rotate(' + angle * .4 + 'deg)', opacity: 1, offset: .35 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + 'deg)', opacity: 0 }
+        ], { duration: 680, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
+        animation.finished.then(function () { this.remove(); }.bind(piece), function () {});
+        index++;
+      }
+    });
+  }
+  function releaseLetters() {
+    breaking = false;
+    knock(1);
+    if (looseOffsets) letters.forEach(function (l, i) { l.tx = slots[i].x + looseOffsets[i].x * fs; l.ty = slots[i].y + looseOffsets[i].y * fs; l.tr = looseOffsets[i].r; });
+    later(1600);
   }
   function knockLoose() {
-    if (reduced) return;
-    cancel(); hideCursor(); frameOn = false; frameEl.classList.remove('on', 'ready');
-    knock(1.25); later(1600);
+    if (reduced || breaking) return;
+    cancel(); hideCursor();
+    var intact = frameOn && frame;
+    if (intact) { breaking = true; shatterFrame(); }
+    frameOn = false; frameEl.classList.remove('on', 'ready');
+    if (intact) releaseTimer = setTimeout(releaseLetters, 180); else releaseLetters();
   }
 
   // ------------------------------------------------------------ input
   frameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); knockLoose(); } });
   var down = null;
   layer.addEventListener('pointerdown', function (e) {
+    if (breaking) return;
     var h = e.target.closest('.h');
     if (h && frameOn) {
       e.preventDefault(); h.setPointerCapture(e.pointerId); cancel(); hideCursor(); frameEl.classList.remove('ready');
