@@ -100,3 +100,29 @@
 }
 @media (min-width:900px){.dn-ctx{margin-top:60px}.dn-side{padding:42px 34px 38px}.dn-given li{padding:20px 0}.dn-lede{margin-top:48px}
 .dn-osr{margin-top:56px}.dn-os{padding:38px 30px}.dn-read{margin-top:60px}}
+.dn-av{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #0B0D12;background:#fff}
+.dn-av img{width:100%;height:100%;object-fit:cover;display:block}
+.dn-av.dn-cl{border-color:#D97757;background:#fff}.dn-av.dn-cl img{width:58%;height:58%;object-fit:contain}
+.dn-av.dn-sm{width:36px;height:36px;border-width:1.5px}
+.dn-ch{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.dn-who{font-size:var(--SM);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:#0B0D12}
+.dn-ch .mono{color:#5E6575;margin-top:4px}
+.dn-me{border:1.5px solid #0B0D12;background:#fff}
+.dn-ai{border:1.5px solid #F0C8B8;background:#FCF1EC}
+.dn-ai li{border-top-color:#F0D8CC}
+.dn-ctx{grid-template-columns:1fr!important;gap:22px!important}
+.dn-given{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px!important}
+.dn-gv,.dn-mine{border-radius:20px;padding:28px 30px}
+.dn-gv{background:#EAF0FF;border:1.5px solid #2F5BFF}
+.dn-mine{background:#0B0D12;color:#fff}
+.dn-given .dn-gv .mono{color:#2F5BFF;font-weight:600;margin-bottom:12px}
+.dn-given .dn-mine .mono{color:#9CB4FF;margin-bottom:12px}
+.dn-given .dn-gv li{border-top:1px solid #C5D4FF;color:#0B0D12;font-weight:500;font-size:var(--BODYM);padding:14px 0}
+.dn-given .dn-mine li{border-top:1px solid #2A2F3C;color:#fff;font-weight:500;font-size:var(--BODYM);padding:14px 0}
+@media (max-width:899px){.dn-given{grid-template-columns:1fr}}
+@media (min-width:900px){
+.dn-ctx{margin-top:28px!important}.dn-lede{margin-top:28px!important}
+.dn-side{padding:24px 28px 22px!important;gap:10px!important}.dn-side p{min-height:0!important}.dn-surf{margin-top:4px!important}
+.dn-gv,.dn-mine{padding:24px 30px}.dn-given .dn-gv li,.dn-given .dn-mine li{padding:11px 0}
+.dn-col li{padding:14px 0!important}.dn-note2{margin-top:28px!important}
+}

@@ -24,3 +24,29 @@
 .ov-ev li:last-child{border-bottom:1px solid #E1E5EE}
 .ov-ev b{color:#0B0D12;font-weight:600}
 @media (max-width:760px){.ov-two{grid-template-columns:1fr}.ov-gh{display:none}.ov-gr{grid-template-columns:1fr 1fr}.ov-gr>span:first-child{grid-column:1/-1;font-weight:500}}
+.dn-av{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #0B0D12;background:#fff}
+.dn-av img{width:100%;height:100%;object-fit:cover;display:block}
+.dn-av.dn-cl{border-color:#D97757}.dn-av.dn-cl img{width:58%;height:58%;object-fit:contain}
+.ov-sides,.ov-given{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.ov-side{border:1px solid #E1E5EE;border-radius:20px;padding:26px 28px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.ov-side .mono{color:#2F5BFF}
+.ov-side p{margin:0;font-size:var(--BODY);line-height:1.5;color:#3C4150}
+.ov-surf{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ov-surf span{font-size:14px;font-weight:500;border:1px solid #E1E5EE;border-radius:999px;padding:7px 14px;background:#F3F5F9;color:#0B0D12}
+.ov-gv,.ov-mine{border-radius:20px;padding:28px 30px}
+.ov-gv{background:#EAF0FF;border:1.5px solid #2F5BFF}
+.ov-mine{background:#0B0D12;color:#fff}
+.ov-gv .mono{color:#2F5BFF;font-weight:600;margin-bottom:12px}
+.ov-mine .mono{color:#9CB4FF;margin-bottom:12px}
+.ov-gv ul,.ov-mine ul,.ov-who ul{list-style:none;margin:0;padding:0}
+.ov-gv li,.ov-mine li{padding:13px 0;border-top:1px solid #C5D4FF;font-size:var(--BODY);font-weight:500;line-height:1.4;color:#0B0D12}
+.ov-mine li{border-top-color:#2A2F3C;color:#fff}
+.ov-who{border-radius:20px;padding:28px 30px}
+.ov-me{border:1.5px solid #0B0D12;background:#fff}
+.ov-ai{border:1.5px solid #F0C8B8;background:#FCF1EC}
+.ov-wh{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.ov-wn{font-size:var(--SM);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:#0B0D12}
+.ov-wh .mono{color:#5E6575;margin-top:4px}
+.ov-who li{padding:13px 0;border-top:1px solid #E1E5EE;font-size:var(--BODY);line-height:1.45;color:#3C4150}
+.ov-ai li{border-top-color:#F0D8CC}
+@media (max-width:760px){.ov-sides,.ov-given{grid-template-columns:1fr}}
