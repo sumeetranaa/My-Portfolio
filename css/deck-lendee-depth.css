@@ -226,3 +226,33 @@
   .reach{flex-direction:column;gap:10px}
   :root{--COLW:40px}
 }
+
+/* review round 2: spacing and hierarchy */
+.prin{margin-top:22px;padding-top:20px;border-top:1px solid #E1E5EE}
+.prin-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.prin-r>div{display:flex;align-items:baseline;gap:14px;padding:18px 22px;background:#fff;border:1px solid #E1E5EE;border-radius:18px}
+.prin-r .mono{color:#2F5BFF}
+.prin-r b{font-size:var(--BODYM);font-weight:600;letter-spacing:-.02em;color:#0B0D12}
+@media (max-width:899px){.prin-r{grid-template-columns:1fr;gap:10px}.prin-r>div{padding:14px 18px}}
+@media (min-width:900px){
+  .frt{margin-top:36px}
+  .fr-h,.fr{gap:0 56px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.3fr)}
+  .fr{padding:13px 0;min-height:68px}
+  .fr-h{padding-bottom:14px}
+  .fr-note{margin-top:22px}
+  .scol{padding:20px 20px 18px}
+  .scol-h{margin-bottom:16px}
+  .scol ol{gap:9px}
+  .blk{padding:11px 16px;font-size:17px;border-radius:12px}
+  .blk em{font-size:14px}
+  .scols{gap:24px;margin-top:22px}
+  .lg{margin-top:24px}
+  .out-row{margin-top:48px!important}
+  .out-b{padding:30px 34px 26px;gap:18px}
+  .out-row3{margin-top:28px;gap:36px}
+  .out-s{padding-top:20px}
+  .out-read{margin-top:36px;padding-left:28px}
+  .out-read p{margin-bottom:10px}
+}
+.is-deck .rejected-findings .became{flex-direction:column;align-items:flex-start;gap:6px;margin-top:20px;padding-top:16px;border-top:1px solid #DCE1EA}
+@media (min-width:900px){.is-lendee-deck .out-row3{margin-top:40px}.is-lendee-deck .out-read{margin-top:36px}}
