@@ -184,3 +184,11 @@
 }
 @media (min-width:900px){.out-row3{margin-top:28px}.out-read{margin-top:40px}}
 @media (max-width:899px){.out-s{padding:20px!important}}
+/* outcome: stacked cards, number first and its note beneath */
+.out-bn{flex-direction:column;align-items:flex-start;gap:8px}
+@media (min-width:900px){
+.out-s{flex-direction:column;align-items:flex-start;gap:8px!important;padding:26px 32px!important}
+.out-s>div:last-child{font-size:var(--BODY)}
+.out-row3{margin-top:24px;gap:20px}
+}
+@media (min-width:900px){.out-row{margin-top:44px}.out-s{padding:22px 32px!important}.out-read{margin-top:32px}}
