@@ -33,8 +33,8 @@
     var phone = sl.querySelector('.dv.ah .scr');
     if (!phone) return;
     var pin = sl.querySelector('.pin[data-k="' + k + '"]');
-    var top = 0;
-    if (pin) top = Math.max(0, pin.offsetTop + pin.offsetParent.offsetTop - phone.clientHeight * 0.38);
+    if (!pin) return;
+    var top = Math.max(0, pin.offsetTop + pin.offsetParent.offsetTop - phone.clientHeight * 0.38);
     try { phone.scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' }); } catch (e) { phone.scrollTop = top; }
   }
 

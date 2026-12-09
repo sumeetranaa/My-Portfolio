@@ -170,3 +170,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .spr{gap:8px}
 }
 @media (max-width:359px){.hdr{font-size:14px!important}}
+
+/* depth pass: at-a-glance row and per-screen change list */
+.glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin:0;border-top:1px solid #E1E5EE}
+.glance>div{padding:16px 0;border-bottom:1px solid #E1E5EE;min-width:0}
+.glance dt{margin:0 0 6px;color:#6A7080}
+.glance dd{margin:0;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.01em;color:#0B0D12}
+.chg{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid #E1E5EE}
+.chg li{padding:12px 0;border-bottom:1px solid #E1E5EE;font-size:var(--BODY);line-height:1.4;font-weight:500;color:#0B0D12}
+@media (max-width:899px){.glance{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.glance dd{font-size:15px}}
+@media (max-width:480px){.glance{grid-template-columns:1fr}}
