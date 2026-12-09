@@ -247,3 +247,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (max-width:899px){.callout{padding-left:16px}.lc-card{padding:20px}}
 @media (max-width:899px){.res{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}.res .card{padding:20px!important}.res .big{font-size:34px!important}}
 @media (max-width:359px){.res{grid-template-columns:1fr}}
+
+/* --- sectioned bands: alternating soft-grey backgrounds mark where each section ends --- */
+main>div:not(:first-child){margin-top:0!important;padding-top:80px!important;padding-bottom:80px!important}
+main>div:nth-child(2){margin-top:56px!important;padding-top:0!important}
+main>div:not(:first-child):nth-child(odd){background:#F3F5F9}
+main>div:not(:first-child):nth-child(odd) .card{background:#fff!important}
+main>div:last-child{padding-bottom:64px!important}
+@media (max-width:899px){main>div:not(:first-child){padding-top:48px!important;padding-bottom:48px!important}main>div:nth-child(2){margin-top:32px!important}}

@@ -86,3 +86,11 @@ main>div:nth-child(n+3){padding-top:var(--BAND)!important}
 @media (max-width:480px){.meta-strip>div{grid-template-columns:1fr;gap:4px}}
 @media (max-width:359px){.ov-stats{grid-template-columns:1fr}}
 @media (min-width:900px){.ov-stats .ov-stat .big{font-size:42px}}
+
+/* --- sectioned bands: alternating soft-grey backgrounds mark where each section ends --- */
+main>div:not(:first-child){margin-top:0!important;padding-top:80px!important;padding-bottom:80px!important}
+main>div:nth-child(2){margin-top:56px!important;padding-top:0!important}
+main>div:not(:first-child):nth-child(odd){background:#F3F5F9}
+main>div:not(:first-child):nth-child(odd) .card{background:#fff!important}
+main>div:last-child{padding-bottom:64px!important}
+@media (max-width:899px){main>div:not(:first-child){padding-top:48px!important;padding-bottom:48px!important}main>div:nth-child(2){margin-top:32px!important}}
