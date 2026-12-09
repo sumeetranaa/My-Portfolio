@@ -94,3 +94,10 @@ main>div:not(:first-child):nth-child(odd){background:#F3F5F9}
 main>div:not(:first-child):nth-child(odd) .card{background:#fff!important}
 main>div:last-child{padding-bottom:64px!important}
 @media (max-width:899px){main>div:not(:first-child){padding-top:48px!important;padding-bottom:48px!important}main>div:nth-child(2){margin-top:32px!important}}
+
+/* documentation block: smaller stat */
+.ov-doc{grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}
+.ov-doc .ov-stat{padding:18px 24px;gap:2px}
+.ov-doc .ov-stat .big{font-size:30px}
+.ov-doc .ov-stat .ov-sl{font-size:15px;margin-top:2px}
+@media (max-width:899px){.ov-doc{grid-template-columns:1fr}.ov-doc .ov-stat .big{font-size:26px}}
