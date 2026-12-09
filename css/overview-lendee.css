@@ -180,3 +180,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .chg li{padding:12px 0;border-bottom:1px solid #E1E5EE;font-size:var(--BODY);line-height:1.4;font-weight:500;color:#0B0D12}
 @media (max-width:899px){.glance{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.glance dd{font-size:15px}}
 @media (max-width:480px){.glance{grid-template-columns:1fr}}
+
+.meta-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0;border-top:1px solid #E1E5EE}
+.meta-strip>div{padding:16px 0;border-bottom:1px solid #E1E5EE;min-width:0}
+.meta-strip dt{color:#6A7080;margin:0 0 6px}
+.meta-strip dd{margin:0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.015em;color:#0B0D12}
+.glance2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:899px){.meta-strip dd{font-size:16px}}
+@media (max-width:480px){.meta-strip,.glance2{grid-template-columns:1fr}}
