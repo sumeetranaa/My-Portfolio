@@ -1,10 +1,10 @@
 (function () {
 'use strict';
-var deckApi = DCDeck(11);
+var deckApi = DCDeck(13);
 class Component extends DCLogic {
-  state = { i: 0, ft: 'after', rt: 'after', trk: 'up' };
+  state = { i: 0, ft: 'after', rt: 'after', trk: 'up', sx: 'f' };
   renderVals() {
-    const n = 11, st = this.state, i = st.i;
+    const n = 13, st = this.state, i = st.i;
     const go = (k) => () => this.setState({ i: Math.max(0, Math.min(n - 1, k)) });
     const v = {
       pos: '-' + (i * 100 / n) + '%',
@@ -31,6 +31,14 @@ class Component extends DCLogic {
         v['go' + key + c] = () => this.setState({ [key]: name });
       });
     });
+    v.ftMode = st.ft === 'before' ? 'is-b' : 'is-a';
+    v.rtMode = st.rt === 'before' ? 'is-b' : 'is-a';
+    v.sxFc = st.sx === 'f' ? 'on' : '';
+    v.sxRc = st.sx === 'r' ? 'on' : '';
+    v.sxIsF = st.sx === 'f';
+    v.sxIsR = st.sx === 'r';
+    v.goSxF = () => this.setState({ sx: 'f' });
+    v.goSxR = () => this.setState({ sx: 'r' });
     v.trUp = st.trk === 'up' ? 'show' : '';
     v.trRp = st.trk === 'rec' ? 'show' : '';
     v.trU = st.trk === 'up' ? 'show' : '';
