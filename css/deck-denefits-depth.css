@@ -182,3 +182,5 @@
 .out-row3{margin-top:36px;gap:32px}
 .out-read{margin-top:52px}
 }
+@media (min-width:900px){.out-row3{margin-top:28px}.out-read{margin-top:40px}}
+@media (max-width:899px){.out-s{padding:20px!important}}
