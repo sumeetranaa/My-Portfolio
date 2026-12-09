@@ -1,10 +1,10 @@
 (function () {
 'use strict';
-var deckApi = DCDeck(19);
+var deckApi = DCDeck(18);
 class Component extends DCLogic {
   state = { i: 0, rule: 1, rec: false, sel: 5, mode: 'light', sp: 'sp', wf: 3, ap: 'ok', vc: 1, vl: 1, bt: 0, bc: 0, bs: 0, bz: 1, bi: 0, bio: false, bli: true, bri: false, bth: 'light' };
   renderVals() {
-    const n = 19, st = this.state, i = st.i;
+    const n = 18, st = this.state, i = st.i;
     const go = (k) => () => this.setState({ i: Math.max(0, Math.min(n - 1, k)) });
     const v = {
       pos: '-' + (i * 100 / n) + '%',

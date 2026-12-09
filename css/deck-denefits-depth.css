@@ -1,6 +1,6 @@
 /* Denefits depth: 19-slide deck */
-.track{width:1900%}
-.sl{flex:0 0 5.263157895%;width:5.263157895%}
+.track{width:1800%}
+.sl{flex:0 0 5.555555556%;width:5.555555556%}
 .meta-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0;border-top:1px solid #E1E5EE}
 .meta-strip>div{padding:12px 0;border-bottom:1px solid #E1E5EE;min-width:0}
 .meta-strip dt{color:#5E6575;margin:0 0 4px}
@@ -68,7 +68,7 @@
 .dn-read{margin-top:30px;padding:2px 0 2px 24px;border-left:3px solid #2F5BFF;max-width:1040px}
 .dn-read p{margin:0 0 10px;font-size:var(--BODYM);line-height:1.5;color:#3C4150}
 @media (max-width:899px){
- .track{width:1900%}
+ .track{width:1800%}
  .dn-ctx,.dn-gates,.dn-docs{grid-template-columns:1fr}
  .dn-sides,.dn-two{grid-template-columns:1fr}
  .dn-stats,.dn-rs{grid-template-columns:1fr}
