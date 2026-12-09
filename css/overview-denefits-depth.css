@@ -71,3 +71,18 @@ main>div:nth-child(n+3){padding-top:var(--BAND)!important}
   .ov-gates{padding:6px 20px 10px}
   .ov-note,.ov-read{padding-left:16px}
 }
+
+/* --- aligned with Lendee overview --- */
+.meta-strip{grid-template-columns:1fr;gap:0}
+.meta-strip>div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 16px;align-items:baseline;padding:14px 0}
+.meta-strip dt{margin:0;font-size:12px}
+.meta-strip dd{font-size:18px;font-weight:600}
+.ov-stats{display:flex;flex-wrap:wrap;gap:16px}
+.ov-stats .ov-stat{flex:1 1 190px;min-width:0;padding:28px;background:#fff;gap:0}
+.ov-stats .ov-stat .big{font-size:var(--BIG)}
+.ov-stats .ov-stat .ov-sl{margin-top:12px;color:#3C4150;font-weight:400}
+.ov-stats .ov-stat .mono{margin-top:8px;color:#5E6575}
+@media (max-width:899px){.ov-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ov-stats .ov-stat{padding:20px}.ov-stats .ov-stat .big{font-size:34px}}
+@media (max-width:480px){.meta-strip>div{grid-template-columns:1fr;gap:4px}}
+@media (max-width:359px){.ov-stats{grid-template-columns:1fr}}
+@media (min-width:900px){.ov-stats .ov-stat .big{font-size:42px}}
