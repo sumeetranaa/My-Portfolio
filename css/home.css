@@ -231,3 +231,8 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .cv{--project-card-bg:#F3F5F9;background:var(--project-card-bg)}
 .project-thumbnail{background:var(--project-card-bg)!important;isolation:isolate}
 .project-thumbnail>img{mix-blend-mode:darken;filter:brightness(1.05)}
+
+/* craft: nothing of the word or its static frame is drawn until the script has measured it (failsafe in index.html removes the flag) */
+.cp-pending .hl-pen{visibility:hidden}
+.cp-layer{opacity:0;transition:opacity .25s}
+.cp-layer.on{opacity:1}

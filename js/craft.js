@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   var hl = document.querySelector('.hl-pen'), stage = document.getElementById('top');
-  if (!hl || !stage) return;
+  var root = document.documentElement;
+  function release() { root.classList.remove('cp-pending'); }
+  if (!hl || !stage) { release(); return; }
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CANCEL = { cancelled: true };
   var easeIO = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -17,7 +19,7 @@
   // if the stylesheet is stale or missing, leave the plain headline alone
   var probe = document.createElement('div'); probe.className = 'cp-layer'; stage.appendChild(probe);
   var okCss = getComputedStyle(probe).position === 'absolute'; stage.removeChild(probe);
-  if (!okCss) return;
+  if (!okCss) { release(); return; }
 
   // the word stays in the headline, invisible, so the letters can be measured in place and the heading still reads "craft"
   var word = 'craft';
@@ -48,7 +50,12 @@
   function layout() {
     var s = stage.getBoundingClientRect(), cs = getComputedStyle(hl);
     W = s.width; H = s.height; fs = parseFloat(cs.fontSize);
-    slots = slotEls.map(function (sp) { var r = sp.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }; });
+    var tx = 0, ty = 0;
+    for (var a = hl; a && a !== stage && a !== document.body; a = a.parentElement) {
+      var tr = getComputedStyle(a).transform;
+      if (tr && tr !== 'none') { var mt = new DOMMatrix(tr); tx += mt.m41; ty += mt.m42; }
+    }
+    slots = slotEls.map(function (sp) { var r = sp.getBoundingClientRect(); return { x: r.left - s.left - tx, y: r.top - s.top - ty, w: r.width, h: r.height }; });
     letters.forEach(function (l, i) { l.w = slots[i].w; var e = l.el; e.style.fontSize = fs + 'px'; e.style.width = slots[i].w + 'px'; e.style.height = slots[i].h + 'px'; });
     var ctx = document.createElement('canvas').getContext('2d'); ctx.font = '600 ' + fs + 'px Onest';
     var m = ctx.measureText(word), mx = ctx.measureText('x');
@@ -265,10 +272,30 @@
     var lastW = 0;
     new ResizeObserver(function () { var w = stage.clientWidth; if (!ready || w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(relayout, 150); }).observe(stage);
   }
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-    layout(); ready = true; started = true; lastW = stage.clientWidth;
-    if (reduced) settle(); else begin();
-    requestAnimationFrame(tick);
-  });
+  function risen() {
+    var anims = stage.getAnimations ? stage.getAnimations({ subtree: true }).filter(function (a) { return a.animationName === 'rise'; }) : [];
+    return Promise.all(anims.map(function (a) { return a.finished.catch(function () {}); }));
+  }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
+  var fontReady = document.fonts && document.fonts.load
+    ? Promise.all([document.fonts.load('600 72px Onest', 'craftabcx'), document.fonts.ready]) : Promise.resolve();
+  withTimeout(fontReady.catch(function () {}), 2500)
+    .then(function () { return withTimeout(risen(), 2000); })
+    .then(function () {
+      layout(); ready = true; started = true; lastW = stage.clientWidth;
+      if (reduced) settle(); else begin();
+      render(); layer.classList.add('on'); release();
+      requestAnimationFrame(tick);
+      // geometry can still move after first paint (late font swap, image or scrollbar shifts): measure again and settle if it did
+      var moved = function () {
+        if (!ready) return;
+        var before = slots.map(function (q) { return q.x + ',' + q.y; }).join('|'), keep = { W: W, H: H, fs: fs };
+        layout();
+        var after = slots.map(function (q) { return q.x + ',' + q.y; }).join('|');
+        if (before !== after) relayout();
+      };
+      window.addEventListener('load', function () { setTimeout(moved, 60); });
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { setTimeout(moved, 60); });
+    });
   var lastW;
 })();
