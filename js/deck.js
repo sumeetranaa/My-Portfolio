@@ -53,6 +53,21 @@
       document.documentElement.style.setProperty('--s', s.toFixed(4));
     }
 
+    /* a polite, visually hidden line names the new slide for screen readers */
+    var live = null, lastI = -1;
+    function announce(i) {
+      if (i === lastI) return;
+      var first = lastI === -1; lastI = i;
+      if (first) return;
+      if (!live) {
+        live = document.createElement('div');
+        live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(live);
+      }
+      var sl = document.querySelectorAll('.sl')[i], h = sl && sl.querySelector('h1,h2');
+      live.textContent = 'Slide ' + (i + 1) + ' of ' + n + (h ? ': ' + h.textContent : '');
+    }
+
     return {
       init: function () {
         fit();
@@ -64,8 +79,7 @@
       after: function (vals, c) {
         latest = vals; comp = c;
         var i = c.state.i;
-        document.querySelector('[data-on-click="goPrev"]').disabled = i === 0;
-        document.querySelector('[data-on-click="goNext"]').disabled = i === n - 1;
+        announce(i);
         Array.prototype.forEach.call(document.querySelectorAll('.sl'), function (el, k) {
           var on = k === i;
           if (el.inert === on) el.inert = !on;

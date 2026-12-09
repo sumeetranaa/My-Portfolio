@@ -4,13 +4,26 @@
   var mq = window.matchMedia('(max-width:899px)');
   var reduce = window.matchMedia('(prefers-reduced-motion:reduce)');
 
+  /* wide: an accordion (aria-expanded); phones: a row of choices that fill one panel (aria-pressed) */
+  function setState(b, on) {
+    if (!b.hasAttribute('data-ctl')) b.setAttribute('data-ctl', b.getAttribute('aria-controls') || '');
+    if (mq.matches) {
+      b.removeAttribute('aria-expanded'); b.removeAttribute('aria-controls');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    } else {
+      b.removeAttribute('aria-pressed');
+      b.setAttribute('aria-controls', b.getAttribute('data-ctl'));
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+  }
+
   function activate(root, k, scroll) {
     var items = root.querySelectorAll('.dec-i');
     Array.prototype.forEach.call(items, function (li, j) {
       var on = j === k;
       li.classList.toggle('on', on);
       var b = li.querySelector('.dec-b');
-      if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (b) setState(b, on);
     });
     var sl = root.closest('.sl');
     var pins = sl.querySelectorAll('.pin');
@@ -51,11 +64,29 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     var open = document.querySelectorAll('.sl.on details.dr[open]');
-    Array.prototype.forEach.call(open, function (d) { d.removeAttribute('open'); var s = d.querySelector('summary'); if (s) s.focus(); });
+    Array.prototype.forEach.call(open, function (d) {
+      if (!d.contains(document.activeElement)) return;
+      d.removeAttribute('open'); var s = d.querySelector('summary'); if (s) s.focus();
+    });
   });
+
+  /* on phones the panel opens below the summary: bring it into view */
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || !d.classList || !d.classList.contains('dr') || !d.open || !mq.matches) return;
+    var p = d.querySelector('.dr-p');
+    if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  }, true);
 
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('.dec'), function (root) { activate(root, 0, false); });
+    var redo = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.dec'), function (root) {
+        var on = root.querySelector('.dec-i.on');
+        activate(root, on ? +on.getAttribute('data-k') : 0, false);
+      });
+    };
+    if (mq.addEventListener) mq.addEventListener('change', redo);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
