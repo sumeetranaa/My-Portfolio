@@ -101,3 +101,5 @@ main>div:last-child{padding-bottom:64px!important}
 .ov-doc .ov-stat .big{font-size:30px}
 .ov-doc .ov-stat .ov-sl{font-size:15px;margin-top:2px}
 @media (max-width:899px){.ov-doc{grid-template-columns:1fr}.ov-doc .ov-stat .big{font-size:26px}}
+.ov-gv{background:#fff!important;border-color:#E1E5EE}
+.ov-gv li{border-top-color:#E1E5EE}
