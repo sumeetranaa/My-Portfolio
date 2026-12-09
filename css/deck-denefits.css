@@ -195,3 +195,5 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .si{padding-bottom:72px}
   .area.more:after{height:88px;background:linear-gradient(rgba(255,255,255,0),#fff 60%);content:"\2193  Scroll";content:"\2193  Scroll" / "";display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font:500 11px/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6A7080}
 }
+
+.deck-close{width:44px;padding:0!important;justify-content:center;display:inline-flex;align-items:center}
