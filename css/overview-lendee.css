@@ -188,3 +188,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .glance2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:899px){.meta-strip dd{font-size:16px}}
 @media (max-width:480px){.meta-strip,.glance2{grid-template-columns:1fr}}
+
+.meta-strip>div{padding:10px 0}
+.meta-strip dt{margin:0 0 3px;font-size:11px}
+.meta-strip dd{font-size:15px;font-weight:600}
+.chg{counter-reset:c}
+.chg li{counter-increment:c;display:flex;gap:14px;align-items:flex-start}
+.chg li::before{content:counter(c);flex:none;width:24px;height:24px;border-radius:50%;background:#EAF0FF;color:#2F5BFF;font:600 12px/24px "JetBrains Mono",ui-monospace,monospace;text-align:center;margin-top:-1px}
