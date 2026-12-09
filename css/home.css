@@ -232,7 +232,9 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .project-thumbnail{background:var(--project-card-bg)!important;isolation:isolate}
 .project-thumbnail>img{mix-blend-mode:darken;filter:brightness(1.05)}
 
-/* craft: nothing of the word or its static frame is drawn until the script has measured it (failsafe in index.html removes the flag) */
-.cp-pending .hl-pen{visibility:hidden}
-.cp-layer{opacity:0;transition:opacity .25s}
+/* craft: the word shows at once in the same AI gradient the loose letters use (no frame); the script swaps it for the letters in the same frame, then the flag is removed */
+.cp-pending .hl-pen:before,.cp-pending .hl-pen i{display:none}
+.cp-pending .hl-pen{color:#df1e79;background-image:var(--ai-gradient);background-size:230% 200%,250% 220%,200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 5.5s ease-in-out infinite alternate}
+.cp-layer{opacity:0}
 .cp-layer.on{opacity:1}
+.cp-pending .hl-pen .cs{visibility:visible}
