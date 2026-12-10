@@ -23,7 +23,7 @@
   // the word stays in the headline, invisible, so the letters can be measured in place and the heading still reads "craft"
   var word = 'craft';
   // the headline already shows five placeholder letters (.pl), loose and in the gradient; they are swapped for hidden slots in one step
-  var START = [[-.10,.17,-10],[.06,-.21,8],[-.04,.23,12],[.13,-.13,-12],[.03,.19,9]], slotEls = [], sr, gradT = 0;
+  var START = (window.__craftStart && window.__craftStart.length === 5 ? window.__craftStart : [[-.10,.17,-10],[.06,-.21,8],[-.04,.23,12],[.13,-.13,-12],[.03,.19,9]]), slotEls = [], sr, gradT = 0;
   function adopt() {
     var pl = hl.querySelector('.hpl'), an = pl && pl.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations === Infinity; })[0];
     gradT = an ? Number(an.currentTime) || 0 : 0;
