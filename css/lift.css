@@ -36,3 +36,6 @@ main>div:not(.lift-hero) .mono[style*="2F5BFF"]{color:#6A7080!important}
 .ct-card:hover,.ct-card:focus-visible{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08) 60%,rgba(255,255,255,.14));color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none}
 .ct-card:hover .ct-ic,.ct-card:focus-visible .ct-ic{background:#fff;color:#2F5BFF}
 a.cta:hover{box-shadow:none!important}
+/* hero chip stays on one line on phones */
+.lift-eyebrow{white-space:nowrap;max-width:100%}
+@media (max-width:600px){.lift-eyebrow{font-size:clamp(11px,3.35vw,14px);gap:8px;padding:8px clamp(10px,3vw,16px) 8px clamp(9px,2.7vw,14px)}.lift-eyebrow:before{width:7px;height:7px}}
