@@ -263,7 +263,10 @@ html{scroll-behavior:smooth}
 .cp-js .hl-pen:before,.cp-js .hl-pen i{display:none}
 .hl-pen .hpl{display:inline-block}
 .cp-js .hl-pen .hpl{color:#df1e79;background-image:var(--ai-gradient);background-size:230% 200%,250% 220%,200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hlai 5.5s ease-in-out infinite alternate}
-html:not(.cp-js) .hl-pen .hpl{transform:none!important}
+html:not(.cp-js) .hl-pen .hpl{animation:none}
+.cp-js .hl-pen .hpl{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:hlai 5.5s ease-in-out infinite alternate,hplfly 1s cubic-bezier(.2,.8,.25,1) var(--d,0s) both}
+.hl-pen .hpl:nth-of-type(2){--d:.05s}.hl-pen .hpl:nth-of-type(3){--d:.1s}.hl-pen .hpl:nth-of-type(4){--d:.15s}.hl-pen .hpl:nth-of-type(5){--d:.2s}
+@keyframes hplfly{from{transform:none}55%{transform:translate(calc(var(--x)*1.35),calc(var(--y)*1.35)) rotate(calc(var(--r)*1.4))}to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .hl-pen:not(.cp) .srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html:not(.cp-js) .hl-pen .srt{display:none}
 @media (prefers-reduced-motion:reduce){.cp-js .hl-pen .hpl{animation:none}}
