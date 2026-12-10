@@ -193,7 +193,7 @@
     });
     looseOffsets = START.map(function (o) { return { x: o[0], y: o[1], r: o[2] }; });
     swayT0 = performance.now(); render();
-    later(1600);
+    later(1100);
   }
   function shatterFrame() {
     var f = frame, edges = [[[0, 0], [f.w, 0]], [[f.w, 0], [f.w, f.h]], [[f.w, f.h], [0, f.h]], [[0, f.h], [0, 0]]];
