@@ -4,6 +4,7 @@
    them room, and he comes back to tidy up. Reduced motion: the finished word and frame, no loop. */
 (function () {
   'use strict';
+  function fallback() { document.documentElement.classList.remove('cp-js'); }
   var hl = document.querySelector('.hl-pen'), stage = document.getElementById('top');
   if (!hl || !stage) return;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,12 +22,18 @@
 
   // the word stays in the headline, invisible, so the letters can be measured in place and the heading still reads "craft"
   var word = 'craft';
-  [].slice.call(hl.childNodes).forEach(function (n) { hl.removeChild(n); });
-  hl.classList.add('cp');
-  var slotEls = word.split('').map(function (ch) { var s = el('span', 'cs', hl); s.setAttribute('aria-hidden', 'true'); s.textContent = ch; return s; });
-  var sr = el('span', 'srt', hl); sr.textContent = word;
+  // the headline already shows five placeholder letters (.pl), loose and in the gradient; they are swapped for hidden slots in one step
+  var START = [[-.10,.17,-10],[.06,-.21,8],[-.04,.23,12],[.13,-.13,-12],[.03,.19,9]], slotEls = [], sr, gradT = 0;
+  function adopt() {
+    var pl = hl.querySelector('.hpl'), an = pl && pl.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations === Infinity; })[0];
+    gradT = an ? Number(an.currentTime) || 0 : 0;
+    [].slice.call(hl.childNodes).forEach(function (n) { hl.removeChild(n); });
+    hl.classList.add('cp');
+    slotEls = word.split('').map(function (ch) { var s = el('span', 'cs', hl); s.setAttribute('aria-hidden', 'true'); s.textContent = ch; return s; });
+    sr = el('span', 'srt', hl); sr.textContent = word;
+  }
 
-  var layer = el('div', 'cp-layer', stage); layer.setAttribute('aria-hidden', 'false');
+  var layer = el('div', 'cp-layer', stage); layer.setAttribute('aria-hidden', 'false'); layer.style.visibility = 'hidden';
   var fragments = el('div', 'cp-fragments', layer); fragments.setAttribute('aria-hidden', 'true');
   var breaking = false, releaseTimer = 0, looseOffsets = null;
   var ready = false, tweens = [], token = 0, timer = 0, visible = true, started = false, last = performance.now();
@@ -179,9 +186,12 @@
     frame = { x: home.x, y: home.y, w: home.w, h: home.h }; frameOn = true; frameEl.classList.add('on', 'ready'); render();
   }
   function begin() {
-    letters.forEach(function (l, i) { l.x = l.rx = slots[i].x; l.y = l.ry = slots[i].y; l.r = l.rr = 0; });
-    knock(1);
-    looseOffsets = letters.map(function (l, i) { return { x: (l.tx - slots[i].x) / fs, y: (l.ty - slots[i].y) / fs, r: l.tr }; });
+    letters.forEach(function (l, i) {
+      var o = START[i]; l.x = l.rx = l.tx = slots[i].x + o[0] * fs; l.y = l.ry = l.ty = slots[i].y + o[1] * fs; l.r = l.rr = l.tr = o[2];
+      l.el.firstChild.style.animationDelay = (-gradT) + 'ms';
+    });
+    looseOffsets = START.map(function (o) { return { x: o[0], y: o[1], r: o[2] }; });
+    render();
     later(1100);
   }
   function shatterFrame() {
@@ -265,9 +275,17 @@
     var lastW = 0;
     new ResizeObserver(function () { var w = stage.clientWidth; if (!ready || w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(relayout, 150); }).observe(stage);
   }
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-    layout(); ready = true; started = true; lastW = stage.clientWidth;
+  // hand over once the headline has finished rising, so the letters are measured where they will stay
+  function settled() {
+    var anims = []; try { anims = document.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations !== Infinity && a.playState === 'running'; }); } catch (e) {}
+    var done = Promise.all(anims.map(function (a) { return a.finished.catch(function () {}); }));
+    return Promise.race([done, new Promise(function (r) { setTimeout(r, 2500); })]);
+  }
+  var fontsOk = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
+  Promise.all([fontsOk, settled()]).then(function () {
+    adopt(); layout(); ready = true; started = true; lastW = stage.clientWidth;
     if (reduced) settle(); else begin();
+    layer.style.visibility = '';
     requestAnimationFrame(tick);
   });
   var lastW;
