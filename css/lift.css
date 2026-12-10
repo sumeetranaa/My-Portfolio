@@ -25,3 +25,8 @@ main>div:not(.lift-hero) .mono[style*="2F5BFF"]{color:#6A7080!important}
 .project-thumbnail>img{transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .project-thumbnail:hover>img{transform:scale(1.07)}
 @media (prefers-reduced-motion:reduce){.project-thumbnail>img{transition:none}}
+
+/* blue banners: fine dot grid with a soft corner glow (home contact + case-study button) */
+.ct,a.cta{background-color:#2F5BFF!important;background-image:radial-gradient(rgba(255,255,255,.34) 1.3px,transparent 1.6px),radial-gradient(120% 140% at 85% 0%,rgba(255,255,255,.18),transparent 55%)!important;background-size:22px 22px,100% 100%!important}
+/* addresses are written the way they really are: lower case */
+.ct-tx .mono.lc{text-transform:none;letter-spacing:0;font-size:13px}
