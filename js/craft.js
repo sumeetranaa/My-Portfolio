@@ -188,7 +188,7 @@
   function begin() {
     letters.forEach(function (l, i) {
       var o = START[i]; l.x = l.rx = l.tx = slots[i].x + o[0] * fs; l.y = l.ry = l.ty = slots[i].y + o[1] * fs; l.r = l.rr = l.tr = o[2];
-      l.el.firstChild.style.animationDelay = (-gradT) + 'ms';
+      l.el.firstChild.getAnimations().forEach(function (a) { a.currentTime = gradT; });
     });
     looseOffsets = START.map(function (o) { return { x: o[0], y: o[1], r: o[2] }; });
     render();
