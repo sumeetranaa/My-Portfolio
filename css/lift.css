@@ -6,47 +6,17 @@
 .lift-hero{align-items:center!important}
 .lift-hero>div:first-child{flex:1 1 400px!important}
 .lift-hero>div:last-child{flex:1.35 1 420px!important}
-.lift-hero h1{font-size:calc(var(--H1)*1.04)!important;letter-spacing:-.055em}
 .lift-hero>div:last-child>.card{border-radius:36px!important;border:0!important;background:radial-gradient(90% 80% at 72% 18%,#DCE6FF 0%,#EEF2FB 46%,#F3F5F9 100%)!important;box-shadow:0 40px 80px -30px rgba(47,91,255,.30),0 2px 0 rgba(255,255,255,.8) inset;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .lift-hero>div:last-child>.card img{transform:scale(1.06);transform-origin:50% 55%}
 @media (hover:hover){.lift-hero>div:last-child>.card:hover{transform:translateY(-6px)}}
 
 /* 2 · blue only where it matters: labels go quiet, numbers and actions stay blue */
-main>div:not(.lift-hero):not(.lift-result) .mono[style*="2F5BFF"]{color:#6A7080!important}
+main>div:not(.lift-hero) .mono[style*="2F5BFF"]{color:#6A7080!important}
 
-/* 3 · typographic contrast: bigger section heads, one serif voice per page */
-main h2.big,main .ov-h2{font-size:calc(var(--H2)*1.12)!important;letter-spacing:-.055em}
-.lift-pull{margin:44px 0 30px;max-width:21ch;font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(32px,4.4vw,60px);line-height:1.08;letter-spacing:-.02em;color:#fff}
 
 /* 4 · variety: the three-up problem row becomes open columns with a heavy top rule */
 .lift-problem .card{background:transparent!important;border:0!important;border-top:2px solid #0B0D12!important;border-radius:0!important;padding:22px 0 0!important;box-shadow:none!important}
 .lift-problem .card:hover{transform:none}
-
-/* the result: one full-bleed blue band */
-.lift-result{background:#2F5BFF!important;color:#fff;padding-bottom:var(--BAND)!important;margin-top:var(--BAND)}
-.lift-result>.mono{color:rgba(255,255,255,.72)!important}
-.lift-result h2{color:#fff!important}
-main>div.lift-result:not(:first-child) .card,.lift-result .card{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;backdrop-filter:blur(2px)}
-.lift-result .card:hover{border-color:#fff!important;box-shadow:0 20px 40px rgba(8,20,90,.28)!important}
-.lift-result .card *{color:#fff!important}
-.lift-result .card .mono,.lift-result .card .ov-sl,.lift-result .card [style*="3C4150"]{color:rgba(255,255,255,.8)!important}
-.lift-result .callout,.lift-result .ov-read{background:#fff!important;border:0!important;border-radius:22px!important;padding:26px 30px!important;color:#3C4150!important;box-shadow:0 24px 50px -24px rgba(8,20,90,.5)}
-.lift-result .callout *,.lift-result .ov-read *{color:#3C4150!important}
-.lift-result .callout .mono,.lift-result .ov-read .mono{color:#6A7080!important}
-.lift-result .callout b{color:#0B0D12!important}
-
-/* the final link sits on white so two blue blocks never touch */
-.lift-cta a.cta{background:#fff!important;color:#0B0D12!important;border:1.5px solid #0B0D12;box-shadow:none}
-.lift-cta a.cta *{color:inherit!important}
-.lift-cta a.cta:hover{background:#0B0D12!important;color:#fff!important}
-
-/* 5 · motion with purpose */
-.lift-result .card{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
-.lift-result.in .card{opacity:1;transform:none}
-.lift-result.in .card:nth-child(2),.lift-result.in .ov-stat:nth-child(2){transition-delay:.08s}
-.lift-result.in .card:nth-child(3),.lift-result.in .ov-stat:nth-child(3){transition-delay:.16s}
-.lift-result.in .card:nth-child(4),.lift-result.in .ov-stat:nth-child(4){transition-delay:.24s}
-@media (prefers-reduced-motion:reduce){.lift-result .card{opacity:1;transform:none;transition:none}.lift-hero>div:last-child>.card{transition:none}}
 
 /* ---------- home ---------- */
 .lift-eyebrow{margin:0 0 16px;color:#6A7080;display:flex;align-items:center;gap:10px}
