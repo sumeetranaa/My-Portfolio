@@ -192,8 +192,9 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .crafter{position:absolute;left:0;top:0;opacity:0;pointer-events:none;z-index:5;transition:opacity .3s}
 .crafter.on{opacity:1}
 .crafter svg{display:block;width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(20,40,120,.3))}
-.crafter b{position:absolute;left:18px;top:22px;font:500 13px/1 'Onest',system-ui,sans-serif;letter-spacing:0;color:#fff;background:#2F5BFF;border-radius:999px;padding:6px 11px;white-space:nowrap}
-@media (max-width:899px){.crafter svg{width:20px;height:20px}.crafter b{font-size:11px;padding:5px 9px;left:14px;top:17px}.cp-frame .h{width:36px;height:36px;margin:-18px 0 0 -18px}}
+.crafter b{position:absolute;left:18px;top:22px;display:flex;align-items:center;gap:7px;font:500 13px/1 'Onest',system-ui,sans-serif;letter-spacing:0;color:#fff;background:#2F5BFF;border-radius:999px;padding:3px 12px 3px 3px;white-space:nowrap}
+.crafter b:before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:#dfe6ff url(../assets/img/sumeet-avatar.webp) center/cover;box-shadow:0 0 0 1.5px #fff}
+@media (max-width:899px){.crafter svg{width:20px;height:20px}.crafter b{font-size:11px;padding:3px 10px 3px 3px;left:14px;top:17px;gap:6px}.crafter b:before{width:20px;height:20px}.cp-frame .h{width:36px;height:36px;margin:-18px 0 0 -18px}}
 @media (prefers-reduced-motion:reduce){.cp-L .g{animation:none}}
 
 /* ---- mobile polish: wrapping, tap targets and card rhythm (below 900px) ---- */
