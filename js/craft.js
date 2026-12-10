@@ -23,7 +23,7 @@
   // the word stays in the headline, invisible, so the letters can be measured in place and the heading still reads "craft"
   var word = 'craft';
   // the headline already shows five placeholder letters (.pl), loose and in the gradient; they are swapped for hidden slots in one step
-  var START = (window.__craftStart && window.__craftStart.length === 5 ? window.__craftStart : [[-.10,.17,-10],[.06,-.21,8],[-.04,.23,12],[.13,-.13,-12],[.03,.19,9]]), slotEls = [], sr, gradT = 0;
+  var swayT0 = 0, START = (window.__craftStart && window.__craftStart.length === 5 ? window.__craftStart : [[-.10,.17,-10],[.06,-.21,8],[-.04,.23,12],[.13,-.13,-12],[.03,.19,9]]), slotEls = [], sr, gradT = 0;
   function adopt() {
     var pl = hl.querySelector('.hpl'), an = pl && pl.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations === Infinity; })[0];
     gradT = an ? Number(an.currentTime) || 0 : 0;
@@ -123,7 +123,8 @@
       if (l.state === 'free') {
         var k = 1 - Math.exp(-dt * 5);
         l.x += (l.tx - l.x) * k; l.y += (l.ty - l.y) * k; l.r += (l.tr - l.r) * k;
-        l.rx = l.x + Math.sin(now / 1300 + l.ph) * .014 * fs; l.ry = l.y + Math.cos(now / 1700 + l.ph) * .02 * fs; l.rr = l.r + Math.sin(now / 1900 + l.ph) * 1.6;
+        var sk = clamp((now - swayT0) / 1400, 0, 1); sk = sk * sk * (3 - 2 * sk);
+        l.rx = l.x + Math.sin(now / 1300 + l.ph) * .014 * fs * sk; l.ry = l.y + Math.cos(now / 1700 + l.ph) * .02 * fs * sk; l.rr = l.r + Math.sin(now / 1900 + l.ph) * 1.6 * sk;
       } else if (l.state === 'held') {
         l.x = cur.x + l.gx; l.y = cur.y + l.gy; l.r *= Math.exp(-dt * 9); l.rx = l.x; l.ry = l.y; l.rr = l.r;
       } else { l.rx = l.x; l.ry = l.y; l.rr = l.r; }
@@ -191,7 +192,7 @@
       l.el.firstChild.getAnimations().forEach(function (a) { a.currentTime = gradT; });
     });
     looseOffsets = START.map(function (o) { return { x: o[0], y: o[1], r: o[2] }; });
-    render();
+    swayT0 = performance.now(); render();
     later(1600);
   }
   function shatterFrame() {
