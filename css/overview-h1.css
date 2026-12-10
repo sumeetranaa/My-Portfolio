@@ -1,3 +1,5 @@
 /* smaller hero headline on the project pages */
 main h1.big{font-size:calc(var(--H1)*.88)!important}
 @media (min-width:900px){main h1.big{font-size:calc(var(--H1)*.78)!important}}
+/* the answers in the role / scope / worked with / timeline strip */
+main dd{font-size:16px!important;font-weight:500!important}
