@@ -19,8 +19,9 @@ main>div:not(.lift-hero) .mono[style*="2F5BFF"]{color:#6A7080!important}
 .lift-problem .card:hover{transform:none}
 
 /* ---------- home ---------- */
-.lift-eyebrow{margin:0 0 16px;color:#6A7080;display:flex;align-items:center;gap:10px}
-.lift-eyebrow:before{content:"";width:22px;height:1.5px;background:#2F5BFF}
+/* a chip with a live dot, so it never reads like the header label */
+.lift-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 20px;padding:9px 16px 9px 14px;font:500 14px/1 'Onest',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#0B0D12;background:#fff;border:1px solid #E1E5EE;border-radius:999px}
+.lift-eyebrow:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#2F5BFF}
 .project-thumbnail>img{transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .project-thumbnail:hover>img{transform:scale(1.07)}
 @media (prefers-reduced-motion:reduce){.project-thumbnail>img{transition:none}}
