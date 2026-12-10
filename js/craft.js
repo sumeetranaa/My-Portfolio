@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var hl = document.querySelector('.hl-pen'), stage = document.getElementById('top');
-  if (!hl || !stage) return;
+  function fallback() { document.documentElement.classList.remove('cp-js'); }
+  if (!hl || !stage) { fallback(); return; }
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CANCEL = { cancelled: true };
   var easeIO = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -17,7 +18,7 @@
   // if the stylesheet is stale or missing, leave the plain headline alone
   var probe = document.createElement('div'); probe.className = 'cp-layer'; stage.appendChild(probe);
   var okCss = getComputedStyle(probe).position === 'absolute'; stage.removeChild(probe);
-  if (!okCss) return;
+  if (!okCss) { fallback(); return; }
 
   // the word stays in the headline, invisible, so the letters can be measured in place and the heading still reads "craft"
   var word = 'craft';

@@ -258,3 +258,6 @@ html{scroll-behavior:smooth}
 .ct-card{height:100px}
 }
 @media (prefers-reduced-motion:reduce){.ct-card,.ct-th,.ct-ic{transition:none}}
+
+/* craft: the static frame is only a fallback; with scripting on it never shows, the cursor draws the frame */
+.cp-js .hl-pen:before,.cp-js .hl-pen i{display:none}
