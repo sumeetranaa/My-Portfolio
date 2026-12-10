@@ -28,7 +28,7 @@
 <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/home.css?v=glass-fracture">
+<link rel="stylesheet" href="css/home.css?v=ct1-glass-fracture">
 <script>(function(){var m={"#lendee":"/lendee/","#design-system":"/denefits/","#case-lendee":"/lendee/","#case-design-system":"/denefits/"},t=m[location.hash];if(t)location.replace(t)})()</script>
 <link rel="stylesheet" href="css/reading-progress.css">
 </head>
@@ -40,7 +40,7 @@
 
 <header class="topnav" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:var(--NAVP-r);font-size:16px;font-weight:500">
 <a href="#top" class="brand" aria-label="Sumeet Rana 5+ years experience, back to top">Sumeet Rana <span class="brand-exp mono">5+ years experience</span></a>
-<div class="nav-links" style="display:flex;gap:var(--NAVG-r);align-items:center"><a class="ul nav-exp" href="#experience">Experience</a><a class="ul nav-about" href="#about">About</a><a class="bt" href="assets/sumeet-rana-resume.pdf" style="border:1px solid #CBD1DF;border-radius:14px;padding:10px 18px">Resume ↗</a></div>
+<div class="nav-links" style="display:flex;gap:var(--NAVG-r);align-items:center"><a class="ul nav-exp" href="#experience">Experience</a><a class="ul nav-about" href="#about">About</a><a class="bt" href="#contact" style="border:1px solid #CBD1DF;border-radius:14px;padding:10px 18px">Contact</a></div>
 <button type="button" class="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
 <main id="main" tabindex="-1">
@@ -147,11 +147,15 @@
 </div>
 </div>
 
-<div id="contact" style="margin:0 var(--CM) var(--CM);background:#2F5BFF;color:#fff;border-radius:32px;padding:var(--CP-r);display:flex;flex-direction:column;gap:var(--CG)">
-<div style="font-weight:500;font-size:var(--CT);line-height:1.05;letter-spacing:-.035em">Let's talk about the role.</div>
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-end">
-<a class="mail" href="mailto:sumeetrana849@gmail.com" style="display:inline-block;font-size:var(--EM);font-weight:500;color:#fff;text-decoration:none;overflow-wrap:anywhere">sumeetrana849@gmail.com</a>
-<div class="mono" style="display:flex;gap:28px"><a class="ul" href="assets/sumeet-rana-resume.pdf">Resume ↗</a><a class="ul" href="https://www.linkedin.com/in/sumeetranaa">LinkedIn ↗</a></div></div>
+<div id="contact" class="ct">
+<div class="ct-top">
+<div class="ct-title">Let's talk<br>about the role.</div>
+<div class="ct-items">
+<div class="ct-item"><a class="ct-stack" href="assets/sumeet-rana-resume.pdf" aria-label="Resume (PDF)"><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="ct-front"><img src="assets/img/resume-preview.webp" alt="" width="640" height="905" loading="lazy" decoding="async"></span></a><span class="mono ct-cap" aria-hidden="true">Resume ↗</span></div>
+<div class="ct-item"><a class="ct-round" href="https://www.linkedin.com/in/sumeetranaa" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a><span class="mono ct-cap" aria-hidden="true">LinkedIn ↗</span></div>
+</div>
+</div>
+<a class="mail" href="mailto:sumeetrana849@gmail.com" style="display:inline-block;align-self:flex-start;font-size:var(--EM);font-weight:500;color:#fff;text-decoration:none;overflow-wrap:anywhere">sumeetrana849@gmail.com</a>
 </div>
 
 </main>
@@ -162,7 +166,7 @@
 <div class="scrim" data-scrim></div>
 <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Menu">
 <button type="button" class="drawer-x" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-<nav aria-label="Menu"><a href="#experience">Experience</a><a href="#about">About</a><a class="drawer-cta" href="assets/sumeet-rana-resume.pdf">Resume <span aria-hidden="true">↗</span></a></nav>
+<nav aria-label="Menu"><a href="#experience">Experience</a><a href="#about">About</a><a class="drawer-cta" href="#contact">Contact</a></nav>
 </div>
 <script src="js/dc.js"></script>
 <script src="js/home.js"></script>

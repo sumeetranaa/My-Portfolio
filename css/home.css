@@ -231,3 +231,34 @@ html{scroll-padding-top:calc(var(--NAVH) + 12px)}
 .cv{--project-card-bg:#F3F5F9;background:var(--project-card-bg)}
 .project-thumbnail{background:var(--project-card-bg)!important;isolation:isolate}
 .project-thumbnail>img{mix-blend-mode:darken;filter:brightness(1.05)}
+
+/* contact banner: heading on the left, Resume (paper stack) and LinkedIn (round) in front of it on the right */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#contact{scroll-margin-top:24px}
+.ct{margin:0 var(--CM) var(--CM);background:#2F5BFF;color:#fff;border-radius:32px;padding:var(--CP-r);display:flex;flex-direction:column;gap:var(--CG);overflow:hidden}
+.ct-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px 48px}
+.ct-title{font-weight:500;font-size:var(--CT);line-height:1.05;letter-spacing:-.035em}
+.ct-items{display:flex;align-items:flex-end;gap:56px;flex:none;padding-right:8px}
+.ct-item{display:flex;flex-direction:column;align-items:center;gap:14px}
+.ct-cap{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#fff;opacity:.9}
+.ct-stack{position:relative;display:block;width:150px;height:194px;text-decoration:none;outline-offset:8px}
+.ct-stack i{position:absolute;inset:0;background:#fff;border-radius:5px;box-shadow:0 8px 20px -8px rgba(5,20,90,.5);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ct-stack i:nth-child(1){transform:rotate(-9deg) translate(-10px,3px);opacity:.55}
+.ct-stack i:nth-child(2){transform:rotate(-4deg) translate(-4px,2px);opacity:.8}
+.ct-front{position:absolute;inset:0;background:#fff;border-radius:5px;overflow:hidden;box-shadow:0 14px 30px -10px rgba(5,20,90,.55);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ct-front img{display:block;width:100%;height:auto}
+.ct-stack:hover i:nth-child(1),.ct-stack:focus-visible i:nth-child(1){transform:rotate(-16deg) translate(-26px,2px)}
+.ct-stack:hover i:nth-child(2),.ct-stack:focus-visible i:nth-child(2){transform:rotate(-8deg) translate(-12px,0)}
+.ct-stack:hover .ct-front,.ct-stack:focus-visible .ct-front{transform:translateY(-8px) rotate(2deg)}
+.ct-round{width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);color:#fff;display:grid;place-items:center;text-decoration:none;transition:background .25s,color .25s,transform .25s;outline-offset:6px}
+.ct-round svg{width:36px;height:36px;fill:currentColor}
+.ct-round:hover,.ct-round:focus-visible{background:#fff;color:#0A66C2;transform:scale(1.07)}
+.ct-stack:focus-visible,.ct-round:focus-visible{outline:2px solid #fff}
+@media (max-width:899px){
+.ct-top{flex-direction:column;align-items:flex-start}
+.ct-items{gap:40px;padding-right:0;padding-left:10px}
+.ct-stack{width:120px;height:155px}
+.ct-round{width:68px;height:68px}.ct-round svg{width:30px;height:30px}
+}
+@media (prefers-reduced-motion:reduce){.ct-stack i,.ct-front,.ct-round{transition:none}}
