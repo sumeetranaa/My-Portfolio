@@ -1,0 +1,21 @@
+/* Cursor as the light source (preview only). Shadows, rim light and highlights all derive from one moving light. */
+#main{position:relative;isolation:isolate}
+.hlight{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:6;--x:70%;--y:40%;
+  -webkit-mask-image:linear-gradient(#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(#000 0,#000 80%,transparent 100%)}
+/* 1: room is slightly dim, the light pool is clean */
+.hlight.m1,.hlight.m2,.hlight.m3{mix-blend-mode:multiply;background:radial-gradient(circle 620px at var(--x) var(--y),rgba(255,255,255,1) 0,rgba(247,248,252,1) 50%,rgba(238,241,248,1) 100%)}
+/* highlight bloom that lifts dark text and surfaces near the light */
+.hlightb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:7;mix-blend-mode:soft-light;--x:70%;--y:40%;opacity:0;
+  background:radial-gradient(circle 360px at var(--x) var(--y),rgba(255,255,255,.95) 0,rgba(255,255,255,.35) 50%,transparent 100%);
+  -webkit-mask-image:linear-gradient(#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(#000 0,#000 80%,transparent 100%)}
+.hlightb.on{opacity:1}
+.hlightb.warm{background:radial-gradient(circle 420px at var(--x) var(--y),rgba(255,176,96,.95) 0,rgba(255,70,140,.4) 48%,transparent 100%)}
+/* things that catch the light */
+#top h1,#top .sub,#top .lift-eyebrow,#work .mono{filter:drop-shadow(var(--sx,0px) var(--sy,0px) var(--sb,12px) var(--sc,rgba(11,13,18,.12)))}
+.hl-on .cv{position:relative;box-shadow:var(--sx,0px) var(--sy,0px) 44px -16px var(--sc,rgba(11,13,18,.22))}
+.hl-on .cv:hover{box-shadow:var(--sx,0px) calc(var(--sy,0px) + 12px) 54px -14px var(--sc,rgba(11,13,18,.26))}
+.hl-on .cv::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:3;
+  background:radial-gradient(300px circle at var(--mx,-999px) var(--my,-999px),var(--rim,rgba(47,91,255,.75)),transparent 64%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.hl-on .cv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;mix-blend-mode:soft-light;
+  background:radial-gradient(360px circle at var(--mx,-999px) var(--my,-999px),var(--sheen,rgba(255,255,255,0)),transparent 62%)}
