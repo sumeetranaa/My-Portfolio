@@ -1,0 +1,6 @@
+/* Hero word field: faint uppercase words behind the hero and cards; the cursor pushes them aside. */
+#main{position:relative;isolation:isolate}
+.hwf{position:absolute;left:0;top:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(#000 0,#000 80%,transparent 100%)}
+.hwf .w{position:absolute;white-space:nowrap;font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  color:#0B0D12;opacity:.065;user-select:none;will-change:transform}
