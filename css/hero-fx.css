@@ -1,0 +1,29 @@
+/* Hero options: shared stage plumbing (preview only, not on main) */
+#top.hx-on{isolation:isolate;min-height:600px}
+.hx{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.hx *{-webkit-user-select:none;user-select:none}
+.hx img{display:block;pointer-events:none;-webkit-user-drag:none}
+@media (min-width:901px){#top.hx-on .sub{max-width:600px!important}}
+@media (max-width:900px){
+  #top.hx-on{min-height:0;padding-bottom:340px!important}
+  .hx{inset:auto 0 0 0;height:330px;overflow:hidden}
+  .hx .hxa-chip,.hx .hxc-chip{font-size:13px;padding:9px 14px}
+}
+@media (prefers-reduced-motion:reduce){.hx *{transition:none!important}}
+/* Option C: exploded stack. Real Lendee and Denefits screens sit stacked; the stack rotates with the cursor and its layers pull apart in depth as you move over it. */
+.hxc{left:auto;width:43%;perspective:1600px;perspective-origin:50% 50%}
+.hxc-stack{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.hxc-l{position:absolute;transform-style:preserve-3d;will-change:transform;--g:0}
+.hxc-l .f{border-radius:24px;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 1px rgba(11,13,18,.07),0 calc(14px + var(--g)*30px) calc(26px + var(--g)*40px) -14px rgba(11,13,18,calc(.2 + var(--g)*.16))}
+.hxc-l img{width:100%;display:block}
+.hxc-l .f img{height:100%;object-fit:cover;object-position:top}
+.hxc-l.ph img{filter:drop-shadow(0 calc(14px + var(--g)*26px) calc(20px + var(--g)*30px) rgba(11,13,18,calc(.2 + var(--g)*.14)))}
+.hxc-base{border-radius:46px;background:radial-gradient(90% 80% at 70% 15%,#DCE6FF 0%,#EAF0FF 50%,#F3F5F9 100%);
+  box-shadow:0 70px 90px -50px rgba(47,91,255,.4),inset 0 1px 0 #fff}
+.hxc-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(260px 260px at var(--sx,50%) var(--sy,30%),rgba(255,255,255,.95),transparent 60%)}
+.hxc-chip{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#0B0D12;color:#fff;font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 calc(10px + var(--g)*22px) calc(20px + var(--g)*26px) -10px rgba(11,13,18,.45)}
+.hxc-chip i{width:8px;height:8px;border-radius:50%;background:#2F5BFF;box-shadow:0 0 0 4px rgba(47,91,255,.35)}
+@media (max-width:900px){.hxc{width:100%}.hxc-stack{margin-top:10px}}
