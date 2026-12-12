@@ -1,0 +1,13 @@
+/* Hero background layers (preview only). Everything sits BEHIND the hero text and the project cards. */
+#main{position:relative;isolation:isolate}
+.hbg{position:absolute;left:0;top:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(#000 0,#000 80%,transparent 100%)}
+.hbg .w{position:absolute;white-space:nowrap;font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  color:#0B0D12;opacity:var(--o,.065);user-select:none;will-change:transform,opacity}
+.hbg-aur i{position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;filter:blur(90px);will-change:transform}
+.hbg-grid{--x:70%;--y:40%;
+  background-image:linear-gradient(rgba(11,13,18,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(11,13,18,.13) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px;
+  -webkit-mask-image:radial-gradient(circle 300px at var(--x) var(--y),#000 0,rgba(0,0,0,.5) 45%,transparent 100%),linear-gradient(#000 0,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:radial-gradient(circle 300px at var(--x) var(--y),#000 0,rgba(0,0,0,.5) 45%,transparent 100%),linear-gradient(#000 0,#000 80%,transparent 100%);mask-composite:intersect}
+.hbg-grid:before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(11,13,18,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(11,13,18,.028) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px}
