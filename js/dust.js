@@ -26,8 +26,8 @@
   thumbs.forEach(function(t,ai){
     var img=t.querySelector('img'); if(!img){ pending--; return; }
     function go(){
-      var pts=sample(img,ai); if(pts){ var R=rnd(7+ai*131); anchors.push({el:t,img:img,f:1});
-        pts.forEach(function(p){ var ang=R()*6.2832, rad=Math.sqrt(R())*340; p.a=anchors.length-1; p.r=R(); p.dx=Math.cos(ang)*rad*1.4; p.dy=Math.sin(ang)*rad*.8; p.s=(small?1.4:1.2)+R()*1.5; p.ph=R()*6.2832; parts.push(p); }); }
+      var pts=sample(img,ai); if(pts){ var R=rnd(7+ai*131); anchors.push({el:t,img:img,f:0,fs:0});
+        pts.forEach(function(p){ var ang=R()*6.2832, rad=Math.sqrt(R())*340; p.a=anchors.length-1; p.r=R(); p.dx=Math.cos(ang)*rad*1.4; p.dy=Math.sin(ang)*rad*.8; p.s=(small?1.8:1.5)+R()*1.6; p.ph=R()*6.2832; parts.push(p); }); }
       if(--pending===0) start(); }
     if(img.complete&&img.naturalWidth) go(); else img.addEventListener('load',go,{once:true});
   });
@@ -38,7 +38,7 @@
     (function frame(now){
       var t=(now-t0)/1000; ctx.clearRect(0,0,VW,VH); var any=false;
       var info=anchors.map(function(a){ var r=a.el.getBoundingClientRect(), cy=r.top+r.height/2, d=Math.abs(cy-VH*.52)/(VH*.5);
-        var f=sm((1-d)/.45); a.f=f; a.img.style.opacity=(sm((f-.82)/.18)).toFixed(3);
+        var ft=sm((1-d*1.25)/.6); a.fs+=(ft-a.fs)*.07; if(Math.abs(ft-a.fs)<.002) a.fs=ft; var f=a.fs; a.f=f; a.img.style.opacity=(sm((f-.8)/.2)).toFixed(3);
         var inView=r.bottom>-500&&r.top<VH+500&&r.right>-300&&r.left<VW+300;
         return {r:r,f:f,dir:cy<VH*.52?-1:1,on:inView&&f<.995}; });
       for(var k=0;k<parts.length;k++){ var p=parts[k], A=info[p.a]; if(!A.on) continue;
@@ -46,7 +46,7 @@
         var ox=p.dx*inv+Math.sin(t*.7+p.ph)*10*inv, oy=(p.dy+A.dir*(150+p.r*260))*inv+Math.cos(t*.6+p.ph)*8*inv;
         var x=tx+ox, y=ty+oy, sw=Math.sin(g*3.1416)*.16; x+=-oy*sw; y+=ox*sw;
         var dxm=x-mx,dym=y-my,dm=dxm*dxm+dym*dym; if(dm<14400){ var dd=Math.sqrt(dm)||1,pf=(1-dd/120)*(1-g*.75)*34; x+=dxm/dd*pf; y+=dym/dd*pf; }
-        var al=(.14+.86*g)*(1-sm((A.f-.9)/.1)); if(al<.02) continue;
+        var al=(.3+.7*g)*(1-sm((A.f-.9)/.1)); if(al<.02) continue;
         ctx.globalAlpha=al; ctx.fillStyle=p.c; ctx.fillRect(x,y,p.s,p.s); any=true; }
       ctx.globalAlpha=1;
       requestAnimationFrame(frame);
