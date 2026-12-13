@@ -26,10 +26,13 @@
   thumbs.forEach(function(t,ai){
     var img=t.querySelector('img'); if(!img){ pending--; return; }
     function go(){
-      var pts=sample(img,ai); if(pts){ var R=rnd(7+ai*131); anchors.push({el:t,img:img,f:0,fs:0});
+      var cp=new Image(); cp.crossOrigin='anonymous';
+      cp.onload=function(){ fin(sample(cp,ai)); }; cp.onerror=function(){ fin(null); };
+      cp.src=img.currentSrc||img.src; }
+    function fin(pts){ if(pts){ var R=rnd(7+ai*131); anchors.push({el:t,img:img,f:0,fs:0});
         pts.forEach(function(p){ var ang=R()*6.2832, rad=Math.sqrt(R())*340; p.a=anchors.length-1; p.r=R(); p.dx=Math.cos(ang)*rad*1.4; p.dy=Math.sin(ang)*rad*.8; p.s=(small?1.8:1.5)+R()*1.6; p.ph=R()*6.2832; parts.push(p); }); }
       if(--pending===0) start(); }
-    if(img.complete&&img.naturalWidth) go(); else img.addEventListener('load',go,{once:true});
+    go();
   });
   function sm(x){ x=x<0?0:x>1?1:x; return x*x*(3-2*x); }
   function start(){
