@@ -80,3 +80,9 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow-nogl .meadow-poster{opacity:1}
 .meadow-postermode .page,.meadow-postermode .meadow-poster{visibility:hidden!important}
 .meadow-postermode .meadow-cv,.meadow-postermode .meadow-sky{opacity:1!important}
+/* contact pill in brand blue; experience +/× toggles in black */
+.meadow .nav-links a.bt{background:#2F5BFF!important;color:#fff!important}
+.meadow .nav-links a.bt:hover{background:#1F48E6!important}
+.meadow .pl{border-color:#0B0D12;color:#0B0D12}
+.meadow .xr:hover .pl{border-color:#0B0D12}
+.meadow .pl.o{background:#0B0D12;color:#fff;border-color:#0B0D12}
