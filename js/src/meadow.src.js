@@ -22,6 +22,12 @@ import * as THREE from 'three';
       gBase: '#2D4A14', gMid: '#7A8E2A', gTip: '#F2D46E', ground: '#34461A', trans: '#FFD27A', word: '#FFF6EA', wordA: 1,
       hemiSky: '#FFDDB8', hemiGround: '#4A4A20', exposure: 1.0, motes: '#FFD9A0', moteN: 140, moteGlow: 0.9
     },
+    4: { // brand light: pale blue sky, porcelain hills
+      top: '#8DB4F8', mid: '#C2D8FC', hor: '#F3F7FE', sun: [-0.45, 0.6, -0.4], sunCol: '#FFFFFF', glow: '#FFFFFF', glowAmt: 0.25,
+      cloud: '#FFFFFF', cloudShade: '#C3D0EE', cover: 0.5, fog: '#EDF2FC', hills: ['#D3DEF6', '#C4D3F3', '#B8CAF0'],
+      gBase: '#C9D5F0', gMid: '#E8EEFB', gTip: '#FFFFFF', ground: '#E4EBFA', trans: '#FFFFFF', word: '#FFFFFF', wordA: 1,
+      hemiSky: '#E6EDFF', hemiGround: '#C9D5F0', skyCloudScale: 12, skyCloudHeight: 0.18, skyCloudSide: 1, exposure: 1.0, motes: '#2F5BFF', moteN: 60, moteGlow: 0.6
+    },
     3: { // dusk
       top: '#141B45', mid: '#43417F', hor: '#EE9F84', sun: [0.25, 0.05, -0.97], sunCol: '#FF9F7A', glow: '#FF9C7C', glowAmt: 0.75,
       cloud: '#B590B4', cloudShade: '#3A3670', cover: 0.44, fog: '#6E5C8E', hills: ['#4A4479', '#3C3B66', '#24314A'],
@@ -253,7 +259,64 @@ import * as THREE from 'three';
         #include <colorspace_fragment>
       }`
   });
-  scene.add(new THREE.Mesh(groundGeo, groundMat));
+  const groundMesh = new THREE.Mesh(groundGeo, groundMat); scene.add(groundMesh);
+  // ---------- alternative surface styles (?s=velvet | contour) ----------
+  const STYLE = (location.search.match(/[?&]s=(\w+)/) || [])[1] || 'grass';
+  let surfMat = null;
+  if (STYLE !== 'grass') {
+    groundMesh.visible = false;
+    const sg = new THREE.PlaneGeometry(150, 170, small ? 220 : 380, small ? 260 : 440);
+    sg.rotateX(-Math.PI / 2); sg.translate(0, 0, -15);
+    { const pa = sg.attributes.position, gi = new Float32Array(pa.count * 4);
+      for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); pa.setY(i, H(x, z)); gInfo(x, z, gi, i * 4); }
+      sg.setAttribute('aG', new THREE.BufferAttribute(gi, 4)); }
+    surfMat = new THREE.ShaderMaterial({
+      extensions: { derivatives: true },
+      uniforms: { ...fogU, uTime: timeU, uMouse: { value: new THREE.Vector3(999, 0, 999) }, uMouseOn: { value: 0 }, uKey: { value: gKey }, uSun: { value: sunDir },
+        uBase: { value: C(P.gBase) }, uMid: { value: C(P.gMid) }, uTip: { value: C(P.gTip) }, uSunCol: { value: C(P.sunCol) }, uHemi: { value: C(P.hemiSky) },
+        uLine: { value: C('#2F5BFF') }, uStyle: { value: STYLE === 'contour' ? 1 : 0 } },
+      vertexShader: `attribute vec4 aG; uniform float uTime,uMouseOn; uniform vec3 uMouse;
+        varying vec3 vW; varying vec4 vG; varying float vD; varying float vRip; varying float vNear;
+        void main(){ vec3 p=position; vec2 dm=p.xz-uMouse.xz; float d=length(dm);
+          float ring=sin(d*7.-uTime*5.)*exp(-d*.55)*.055;          // ripples rolling out from the cursor
+          float press=-.16*exp(-d*d*1.6);                            // soft dent right under it
+          float br=sin(p.x*.35+uTime*.9)*sin(p.z*.3+uTime*.7)*.025;  // slow breathing of the land
+          p.y+= (ring+press)*uMouseOn + br;
+          vRip=ring*uMouseOn; vNear=exp(-d*d*.08)*uMouseOn;
+          vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vG=aG; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: NOISE + FOG + `uniform vec3 uKey,uSun,uBase,uMid,uTip,uSunCol,uHemi,uLine; uniform float uStyle,uTime;
+        varying vec3 vW; varying vec4 vG; varying float vD; varying float vRip; varying float vNear;
+        void main(){
+          vec3 fn=normalize(cross(dFdx(vW),dFdy(vW))); if(fn.y<0.) fn=-fn;
+          vec3 N=normalize(mix(vG.xyz,fn,.55));
+          vec3 V=normalize(cameraPosition-vW);
+          float lit=smoothstep(.1,.98,dot(N,uKey)); float ao=vG.w;
+          vec3 c;
+          if(uStyle<.5){
+            // velvet: soft lit body, fibre grain, bright sheen at grazing angles
+            float grain=fbm(vW.xz*38.)*.5+fbm(vW.xz*9.)*.5;
+            vec3 alb=mix(uBase,uMid,.35+.65*lit); alb=mix(alb,uTip,pow(lit,2.2)*.6); alb*=.9+.2*grain;
+            float sheen=pow(1.-max(dot(N,V),0.),2.6);
+            c=alb*(uHemi*.42*ao+uSunCol*lit*1.05)+uTip*sheen*.55*(.5+.5*lit)+uSunCol*vRip*2.2;
+          } else {
+            // contour: porcelain hills with topographic lines that glow near the cursor
+            vec3 alb=mix(uBase,uMid,.25+.75*lit); alb=mix(alb,uTip,pow(lit,1.4)*.8);
+            c=alb*(.62+.38*lit)*mix(.9,1.,ao);
+            float sheen=pow(1.-max(dot(N,V),0.),3.); c+=vec3(1.)*sheen*.18;
+            float h=vW.y*4.; float fw=fwidth(h); float fh=fract(h); float l=1.-smoothstep(0.,fw*1.3,min(fh,1.-fh));
+            float h2=vW.y*20.; float fw2=fwidth(h2); float fh2=fract(h2); float l2=1.-smoothstep(0.,fw2*1.2,min(fh2,1.-fh2));
+            vec2 gd=fract(vW.xz*3.)-.5; float dd=length(gd); float dot1=1.-smoothstep(.035,.035+fwidth(vW.x*3.)*1.5,dd);
+            float fade=1.-smoothstep(6.,34.,vD);
+            l+=dot1*.55;
+            c=mix(c,uLine,clamp(l*(.24+vNear*.7)+l2*.07+vNear*.05,0.,1.)*fade);
+          }
+          gl_FragColor=vec4(applyFog(c,vD*.9,vW.y),1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    scene.add(new THREE.Mesh(sg, surfMat));
+  }
   // ===== GROUND SECTION END =====
 
   // ===== FARHILLS SECTION START (sky agent owns this) =====
@@ -562,7 +625,8 @@ import * as THREE from 'three';
     skyR.render(skyScene, camera);
     camera.setViewOffset(vw, vh, 0, shift, vw, vh);
     carpetMat.uniforms.uCamZ.value = camera.position.z;
-    proj.set(0, 0.3, CZ0).project(camera); grass.visible = proj.y < 1.15; carpet.visible = proj.y > -1.05;
+    proj.set(0, 0.3, CZ0).project(camera); grass.visible = STYLE === 'grass' && proj.y < 1.15; carpet.visible = STYLE === 'grass' && proj.y > -1.05;
+    if (surfMat) { surfMat.uniforms.uMouse.value.copy(mouseW); surfMat.uniforms.uMouseOn.value = mouseOn; }
     word.material.uniforms.uA.value = THREE.MathUtils.smoothstep(introT, 0.25, 0.9);
     word.position.y = wordBaseY - (1 - ie) * word.scale.y * 0.8;
     mouseToGround(); grassMat.uniforms.uMouseOn.value = mouseOn;
