@@ -177,3 +177,16 @@ html.mgate body{visibility:hidden}
 .meadow #top .ln,.meadow #top .sub{opacity:1;animation:none}
 @media (prefers-reduced-motion:no-preference){.cp-js .meadow .hl-pen .hpl{animation:hlai 5.5s ease-in-out infinite alternate}}
 .snd-now .snd-hint,.snd-now .snd-b{transition:none!important}
+
+/* phones and tablets: the grass canvas is taller than the screen and scrolls natively with the page (set by meadow.js) */
+.meadow-nat .meadow-cv{position:sticky;inset:auto;left:0;display:block;max-width:none}
+/* phones and tablets: a menu button in place of the three links; it opens the side menu */
+@media (max-width:899px){
+  .meadow .nav-links{display:none!important}
+  .meadow .nav-burger{display:inline-flex!important;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:transparent;color:#0B0D12;
+    -webkit-tap-highlight-color:transparent;transition:background .35s,border-color .35s,box-shadow .35s,-webkit-backdrop-filter .35s,backdrop-filter .35s,transform .2s}
+  .meadow-solid .nav-burger{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.75);box-shadow:0 6px 20px -10px rgba(12,40,8,.35);
+    -webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px)}
+  .meadow .nav-burger:hover{border-color:rgba(255,255,255,.75)}
+  .meadow-w4:not(.meadow-solid) .nav-burger{color:#F4F6F9}
+}

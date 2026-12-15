@@ -97,6 +97,8 @@ function meadowInit() {
     renderer.setClearColor(0x000000, 0);
     var skyR = new THREE.WebGLRenderer({ canvas: skyCanvas, antialias: false, alpha: false });
   } catch (e) { body.classList.add('meadow-nogl'); canvas.remove(); skyCanvas.remove(); return; }
+  const nat = !pcls && (coarse || innerWidth < 900); // phones/tablets: the land canvas scrolls natively with the page (no repaint lag)
+  let natDraw = false; if (nat) body.classList.add('meadow-nat');
   const small = pcls && PQ.has('ps') ? PQ.get('ps') === '1' : Math.min(innerWidth, innerHeight) < 700 || innerWidth < 700;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.4));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -639,7 +641,7 @@ function meadowInit() {
   const ndcTmp = new THREE.Vector2(), ray = new THREE.Raycaster();
   function subBottom() { const el = document.querySelector('#top .sub') || document.getElementById('top'); return el.getBoundingClientRect().bottom + scrollY; }
   let layoutY = 0; // lens shift in pixels: moves the whole view up or down without tilting the camera
-  function setOff(extra) { if (pcls) camera.setViewOffset(vw, vh / SPAN, 0, layoutY + extra, vw, vh); else camera.setViewOffset(vw, vh, 0, layoutY + extra, vw, vh); }
+  function setOff(extra) { if (natDraw) camera.setViewOffset(vw, vh, 0, layoutY, vw, Math.round(vh * 1.95)); else if (pcls) camera.setViewOffset(vw, vh / SPAN, 0, layoutY + extra, vw, vh); else camera.setViewOffset(vw, vh, 0, layoutY + extra, vw, vh); }
   function layoutScene() {
     const F = FRAME[clsOf(vw / vh)], portrait = clsOf(vw / vh) === 'p';
     camera.fov = F.fov; camera.updateProjectionMatrix();
@@ -648,7 +650,7 @@ function meadowInit() {
     const wantPx = vh * (portrait ? 0.07 : 0.12);
     const sb = pcls ? F.cf0 * vh - wantPx : subBottom() + (portrait ? 14 : 20);
     // where the crest sits: the big hill rises just past the bottom of the subheading (index.html: meadowCf); old rule as a fallback
-    const cf = pcls ? F.cf0 : window.meadowCf ? window.meadowCf(vw, vh, canvas.clientHeight || vh) : Math.min(CF_HI, Math.max(CF_LO, (sb + wantPx) / vh));
+    const cf = pcls ? F.cf0 : window.meadowCf ? window.meadowCf(vw, vh, nat ? vh : canvas.clientHeight || vh) : Math.min(CF_HI, Math.max(CF_LO, (sb + wantPx) / vh));
     const dC = CAM_Z - CREST_Z, ct = crestTop();
     const pitch = Math.atan((ct - CAM_Y) / dC) - Math.atan((1 - 2 * F.cf0) * tf);
     // live: shift the view so the crest lands at cf; still: draw the whole band the crest can move through (SPAN screen heights)
@@ -673,7 +675,9 @@ function meadowInit() {
     if (!pcls) window.__meadowFrame = { cls: clsOf(vw / vh), cf, shift: -layoutY, vw, vh };
   }
   function resize() {
-    vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); skyR.setSize(vw, vh, false);
+    if (nat && vw && innerWidth === vw && Math.abs(innerHeight - vh) < 220) return; // the address bar sliding in/out is not a resize
+    vw = innerWidth; vh = innerHeight; skyR.setSize(vw, vh, false);
+    if (nat) { const th = Math.round(vh * 1.95); renderer.setSize(vw, th, false); const st = canvas.style; st.width = vw + 'px'; st.height = th + 'px'; st.top = -Math.round(vh * 0.95) + 'px'; st.marginBottom = -th + 'px'; } else renderer.setSize(vw, vh, false);
     camera.aspect = pcls ? vw / (vh / SPAN) : vw / vh; layoutScene();
   }
   resize(); addEventListener('resize', () => { resize(); kick(); });
@@ -739,7 +743,9 @@ function meadowInit() {
       o.sh.material.opacity = (g === '3' ? 0.6 : 0.42) * (1 - o.hover * 0.5);
       o.sh.scale.setScalar(1 + o.hover * 0.35);
     }
+    if (nat) { natDraw = true; setOff(0); }
     renderer.render(scene, camera);
+    natDraw = false;
     if (!shown) { shown = true; requestAnimationFrame(() => body.classList.add('meadow-live')); }
     lastScroll = scrollY; body.classList.toggle('meadow-scrolled', scrollY > vh * 0.25); body.classList.toggle('meadow-solid', scrollY > vh * 0.42);
     if (!reduce || introT < 1) requestAnimationFrame(frame); else running = false;
