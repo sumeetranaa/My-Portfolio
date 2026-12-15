@@ -59,7 +59,7 @@ W.meadowCf=function(vw,vh,hc){
   var lh=parseFloat(getComputedStyle(s).lineHeight)||27,P=T[cls(vw/vh)],m=1e9,u;
   for(u=(l-vw/2)/vh;;u=Math.min(u+.025,(rt-vw/2)/vh)){var k=(u-P.u)/.05,j=Math.max(0,Math.min(P.t.length-2,Math.floor(k))),f=Math.max(0,Math.min(1,k-j));
     m=Math.min(m,P.t[j]*(1-f)+P.t[j+1]*f);if(u>=(rt-vw/2)/vh)break}
-  return Math.min(HI,Math.max(LO,(b-(vw<vh?.45:.7)*lh)/hc-m));
+  return Math.min(HI,Math.max(LO,(b-(vw<vh?.45:.7)*lh+4)/hc-m));
 };
 /* the still for this screen shape: [width in screen heights, file] */
 var S={wb:2.2,ws:2.2,mb:1.4,ms:1.4,pb:1,ps:.7},vw0=innerWidth,vh0=innerHeight,
