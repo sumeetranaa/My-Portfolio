@@ -149,3 +149,11 @@ body:not(.meadow) .meadow-grade,.meadow-postermode .meadow-grade{display:none}
 
 /* plain-text Contact: on hover it becomes the blue pill with white text */
 .meadow .nav-links a.bt:hover,.meadow .nav-links a.bt:focus-visible{background:#2F5BFF!important;color:#fff!important}
+/* until the browser lets sound start: a quiet hint and a soft pulse on the button */
+.snd-hint{position:absolute;right:58px;bottom:9px;white-space:nowrap;font:500 13px/1 'Onest',system-ui,sans-serif;color:#0B0D12;padding:9px 12px;border-radius:999px;
+  background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 22px -12px rgba(12,30,50,.4);
+  opacity:0;transform:translateX(6px);transition:opacity .4s,transform .4s;pointer-events:none}
+.snd.waiting .snd-hint{opacity:1;transform:none}
+.snd.waiting .snd-b{animation:sndp 2.2s ease-out infinite}
+@keyframes sndp{0%{box-shadow:0 0 0 0 rgba(47,91,255,.45),0 10px 26px -12px rgba(12,30,50,.45)}70%{box-shadow:0 0 0 14px rgba(47,91,255,0),0 10px 26px -12px rgba(12,30,50,.45)}100%{box-shadow:0 0 0 0 rgba(47,91,255,0),0 10px 26px -12px rgba(12,30,50,.45)}}
+@media (prefers-reduced-motion:reduce){.snd.waiting .snd-b{animation:none}}

@@ -196,14 +196,20 @@
 
   // ---------- control: one mute / unmute button ----------
   var wrap = document.createElement('div'); wrap.className = 'snd';
-  wrap.innerHTML = '<button type="button" class="snd-b" aria-pressed="false" aria-label="Play rain sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
+  wrap.innerHTML = '<span class="snd-hint" aria-hidden="true">Click anywhere for rain sound</span><button type="button" class="snd-b" aria-pressed="false" aria-label="Play rain sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
   document.body.appendChild(wrap);
   var btn = wrap.querySelector('.snd-b');
   var wantOn = true; try { wantOn = localStorage.getItem('meadowMuted') !== '1'; } catch (e) {}
-  if (wantOn) { on = true; var kickOff = function () { ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { removeEventListener(t, kickOff, true); }); if (on) startAudio(); };
-    ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { addEventListener(t, kickOff, true); });
-    try { startAudio(); } catch (e) {} }
-  function paint() { wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', on ? 'Mute rain sound' : 'Play rain sound'); }
+  // Browsers only allow sound after the visitor's first click, tap or key press. The sound is set to on,
+  // tries to start right away (works where the browser already allows it), and otherwise starts on that first gesture.
+  var GEST = ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart', 'touchend'];
+  function waiting(v) { wrap.classList.toggle('waiting', v); }
+  if (wantOn) { on = true; var kickOff = function () { if (on) startAudio(); if (ac && ac.state === 'running') { GEST.forEach(function (t) { removeEventListener(t, kickOff, true); }); waiting(false); } };
+    GEST.forEach(function (t) { addEventListener(t, kickOff, true); });
+    try { startAudio(); } catch (e) {}
+    setTimeout(function () { if (on && (!ac || ac.state !== 'running')) waiting(true); else GEST.forEach(function (t) { removeEventListener(t, kickOff, true); }); }, 400);
+    if (ac) ac.onstatechange = function () { if (ac.state === 'running') waiting(false); }; }
+  function paint() { if (!on) waiting(false); wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', on ? 'Mute rain sound' : 'Play rain sound'); }
   btn.addEventListener('click', function (e) { e.stopPropagation(); on = !on; if (on) startAudio(); else stopAudio(); try { localStorage.setItem('meadowMuted', on ? '0' : '1'); } catch (er) {} paint(); });
   document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
   paint();
