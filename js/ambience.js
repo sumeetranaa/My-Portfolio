@@ -1,146 +1,145 @@
-/* Rain + nature sound for the overcast meadow (preview). Active with ?g=7.
-   Rain: a light 2D drizzle drawn behind the content. Sound: generated live with Web Audio (no files),
-   four soundscapes to compare, a floating mute/unmute button at bottom right. */
+/* Rain + "Distant storm" sound for the overcast meadow (preview, ?g=7), with a live settings panel.
+   Rain is drawn behind the content; sound is generated with Web Audio (no files). */
 (function () {
   if (!/[?&]g=7\b/.test(location.search)) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- light rain ----------
-  var cv = document.createElement('canvas'); cv.className = 'meadow-rain'; cv.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(cv);
+  // settings (defaults = the original "Distant storm")
+  var DEF = { volume: 0.32, rain: 0.65, hiss: 0.18, drops: 0.3, wind: 0.35, warmth: 0, space: 0, thunder: 1, every: 32, visual: 0.7 };
+  var S = {}, k;
+  for (k in DEF) S[k] = DEF[k];
+  try { var saved = JSON.parse(localStorage.getItem('meadowStorm') || 'null'); if (saved) for (k in DEF) if (typeof saved[k] === 'number') S[k] = saved[k]; } catch (e) {}
+  function save() { try { localStorage.setItem('meadowStorm', JSON.stringify(S)); } catch (e) {} }
+
+  // ---------- rain on screen ----------
+  var cv = document.createElement('canvas'); cv.className = 'meadow-rain'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   var ctx = cv.getContext('2d'), W = 0, Hh = 0, dpr = Math.min(devicePixelRatio || 1, 1.5), drops = [];
   function size() { W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); addEventListener('resize', size);
-  var N = W < 700 ? 150 : 320;
-  function seed(d, top) { d.x = Math.random() * (W + 200) - 100; d.y = top ? -Math.random() * Hh : Math.random() * Hh; d.z = Math.random();
+  var N = W < 700 ? 170 : 360;
+  function seed(d, top) { d.x = Math.random() * (W + 240) - 120; d.y = top ? -Math.random() * Hh * 0.5 : Math.random() * Hh; d.z = Math.random();
     d.len = 10 + d.z * 22; d.v = 520 + d.z * 620; d.a = 0.05 + d.z * 0.17; d.dark = Math.random() < 0.35; }
-  for (var i = 0; i < N; i++) { var d = {}; seed(d, false); drops.push(d); }
-  var last = performance.now(), gustT = 0, rainLvl = 0.45;
+  for (var i = 0; i < N; i++) { var dd = {}; seed(dd, false); drops.push(dd); }
+  var last = performance.now(), gustT = 0, flash = 0;
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now; gustT += dt;
-    var wind = 0.16 + Math.sin(gustT * 0.35) * 0.06 + Math.sin(gustT * 1.3) * 0.02;
+    var wind = 0.06 + S.wind * 0.3 + Math.sin(gustT * 0.35) * 0.05 * (0.3 + S.wind) + Math.sin(gustT * 1.3) * 0.015;
     ctx.clearRect(0, 0, W, Hh); ctx.lineCap = 'round';
-    var lvl = window.__rainLevel == null ? 0.45 : window.__rainLevel; rainLvl += (lvl - rainLvl) * Math.min(1, dt * 1.5); var shown = Math.floor(drops.length * rainLvl);
+    var shown = Math.floor(drops.length * S.visual);
     for (var i = 0; i < shown; i++) {
       var d = drops[i]; d.y += d.v * dt; d.x += d.v * wind * dt;
-      if (d.y - d.len > Hh || d.x > W + 120) seed(d, true);
+      if (d.y - d.len > Hh || d.x > W + 140) seed(d, true);
       ctx.strokeStyle = d.dark ? 'rgba(70,86,108,' + (d.a * 0.7).toFixed(3) + ')' : 'rgba(255,255,255,' + Math.min(0.5, d.a * 1.6).toFixed(3) + ')';
-      ctx.lineWidth = 0.6 + d.z * 0.7;
-      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.len * wind, d.y - d.len); ctx.stroke();
+      ctx.lineWidth = 0.6 + d.z * 0.7; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.len * wind, d.y - d.len); ctx.stroke();
     }
+    if (flash > 0.001) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; ctx.fillRect(0, 0, W, Hh); flash *= Math.pow(0.02, dt); }
     requestAnimationFrame(frame);
   }
   if (!reduce) requestAnimationFrame(frame);
 
-  // ---------- sound engine (Web Audio, generated) ----------
-  var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  var ac = null, master = null, verb = null, current = null, on = false, choice = 'drizzle';
-  try { choice = localStorage.getItem('meadowSound2') || 'drizzle'; } catch (e) {}
-  
-  // rain: hush level, tone: how bright the hush is (Hz), drops: patter, pitch: drop pitch, wind: airflow,
-  // birds: distant calls, thunder: far rumble, vis: how much rain is drawn on screen (0..1)
-  var SOUNDS = {
-    drizzle: { label: 'Soft drizzle', rain: 0.5, tone: 1800, drops: 0.18, pitch: 900, wind: 0, birds: 0, thunder: 0, vis: 0.45 },
-    breeze: { label: 'Drizzle and breeze', rain: 0.4, tone: 1600, drops: 0.12, pitch: 850, wind: 0.32, birds: 0, thunder: 0, vis: 0.4 },
-    grass: { label: 'Rain on grass', rain: 0.32, tone: 1300, drops: 0.45, pitch: 700, wind: 0.08, birds: 0, thunder: 0, vis: 0.6 },
-    birds: { label: 'Rain and birdsong', rain: 0.3, tone: 1500, drops: 0.12, pitch: 900, wind: 0.1, birds: 1, thunder: 0, vis: 0.3 },
-    wind: { label: 'Meadow wind', rain: 0, tone: 1400, drops: 0, pitch: 800, wind: 0.6, birds: 0.4, thunder: 0, vis: 0 },
-    far: { label: 'Rain and far thunder', rain: 0.5, tone: 1500, drops: 0.15, pitch: 800, wind: 0.18, birds: 0, thunder: 1, vis: 0.7 }
-  };
-  if (!SOUNDS[choice]) choice = 'drizzle';
-  window.__rainLevel = SOUNDS[choice].vis;
+  // ---------- sound ----------
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null, master = null, mix = null, warmF = null, wet = null, G = {}, thunderTimer = 0, on = false, brown = null;
   function noiseBuffer(sec, kind) {
     var n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate);
-    for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), last = 0, b0 = 0, b1 = 0, b2 = 0;
+    for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), l = 0, b0 = 0, b1 = 0, b2 = 0;
       for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1;
-        if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+        if (kind === 'brown') { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.2; }
         else if (kind === 'pink') { b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.11; }
         else d[i] = w * 0.5; }
-      var dl = d[n - 1] - d[0]; for (var q = 0; q < n; q++) d[q] -= dl * q / n; } // seamless loop, no click
+      var dl = d[n - 1] - d[0]; for (var q = 0; q < n; q++) d[q] -= dl * q / n; }
     return b;
   }
-  function dropBuffer(sec, density, pitch) { // soft, low, rounded taps at random times
+  function dropBuffer(sec, density) {
     var sr = ac.sampleRate, n = Math.floor(sr * sec), b = ac.createBuffer(2, n, sr);
     for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), count = Math.floor(sec * density);
-      for (var k = 0; k < count; k++) { var t0 = Math.floor(Math.random() * n), f = pitch * (0.7 + Math.random() * 1.1),
-          amp = Math.pow(Math.random(), 2.6) * 0.35, len = Math.floor(sr * (0.018 + Math.random() * 0.03)), att = Math.floor(sr * 0.0025);
-        for (var j = 0; j < len && t0 + j < n; j++) { var e = (j < att ? j / att : 1) * Math.exp(-(j - att) / (len * 0.3)); d[t0 + j] += Math.sin(6.2832 * f * (1 - 0.15 * j / len) * j / sr) * amp * e; } } }
+      for (var k = 0; k < count; k++) { var t0 = Math.floor(Math.random() * n), f = 1500 + Math.random() * 2600, amp = Math.pow(Math.random(), 2.2) * 0.5,
+          len = Math.floor(sr * (0.004 + Math.random() * 0.012)), ph = Math.random() * 6.28;
+        for (var j = 0; j < len && t0 + j < n; j++) { var e = Math.exp(-j / (len * 0.25)); d[t0 + j] += Math.sin(ph + 6.2832 * f * j / sr) * amp * e + (Math.random() * 2 - 1) * amp * 0.3 * e; } } }
     return b;
   }
   function loop(buf, rate) { var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate || 1; return s; }
-  function lfo(freq, depth, target, base) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = freq; g.gain.value = depth; o.connect(g); g.connect(target); target.value = base; o.start(); return o; }
-  function makeVerb() { // a soft, open-air space so everything sits far away and calm
-    var len = Math.floor(ac.sampleRate * 3.2), ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * 0.6; }
-    var c = ac.createConvolver(); c.buffer = ir; var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; c.connect(lp); lp.connect(master); return c;
+  function lfo(freq, depth, param) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = freq; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); return g; }
+  function warmHz() { return 14000 * Math.pow(1500 / 14000, S.warmth); }
+  function setLive(k) {
+    if (!ac) return; var t = ac.currentTime;
+    if (k === 'volume') master.gain.setTargetAtTime(on ? S.volume : 0, t, 0.15);
+    if (k === 'rain' || k === 'hiss') { G.rain.gain.setTargetAtTime(S.rain, t, 0.2); G.rainL.gain.setTargetAtTime(S.rain * 0.12, t, 0.2); G.hiss.gain.setTargetAtTime(S.rain * S.hiss, t, 0.2); }
+    if (k === 'drops') { G.d1.gain.setTargetAtTime(S.drops, t, 0.2); G.d2.gain.setTargetAtTime(S.drops * 0.7, t, 0.2); }
+    if (k === 'wind') { G.wind.gain.setTargetAtTime(S.wind, t, 0.3); G.windL.gain.setTargetAtTime(S.wind * 0.45, t, 0.3); G.whistle.gain.setTargetAtTime(S.wind * 0.05, t, 0.3); }
+    if (k === 'warmth') warmF.frequency.setTargetAtTime(warmHz(), t, 0.2);
+    if (k === 'space') wet.gain.setTargetAtTime(S.space * 0.6, t, 0.2);
   }
-  function build(cfg) {
-    var out = ac.createGain(); out.gain.value = 0; var warm = ac.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 3800; warm.Q.value = 0.5;
-    out.connect(warm); warm.connect(master); var send = ac.createGain(); send.gain.value = 0.35; out.connect(send); send.connect(verb);
-    var nodes = [], timers = [];
-    var pink = noiseBuffer(7, 'pink'), brown = noiseBuffer(8, 'brown');
-    if (cfg.rain) { // a warm, muffled hush rather than a hiss
-      var s1 = loop(pink), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), lp2 = ac.createBiquadFilter(), g1 = ac.createGain();
-      hp.type = 'highpass'; hp.frequency.value = 260; lp.type = 'lowpass'; lp.frequency.value = cfg.tone; lp2.type = 'lowpass'; lp2.frequency.value = cfg.tone * 1.3; g1.gain.value = cfg.rain;
-      s1.connect(hp); hp.connect(lp); lp.connect(lp2); lp2.connect(g1); g1.connect(out); s1.start(); nodes.push(s1);
-      nodes.push(lfo(0.05, cfg.rain * 0.18, g1.gain, cfg.rain), lfo(0.031, cfg.tone * 0.12, lp.frequency, cfg.tone));
-    }
-    if (cfg.drops) { // soft patter, two loops of different lengths so the pattern never repeats audibly
-      [[4.3, 1], [6.1, 0.91]].forEach(function (p, i) { var s = loop(dropBuffer(p[0], 70 + cfg.drops * 160, cfg.pitch), p[1]), g = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
-        g.gain.value = cfg.drops * (i ? 0.7 : 1); s.connect(g); if (pan) { pan.pan.value = i ? 0.4 : -0.4; g.connect(pan); pan.connect(out); } else g.connect(out); s.start(ac.currentTime + i * 0.37); nodes.push(s); });
-    }
-    if (cfg.wind) { // slow, breathing airflow through the grass
-      var sw = loop(brown), lw = ac.createBiquadFilter(), gw = ac.createGain(); lw.type = 'lowpass'; lw.Q.value = 1.2;
-      sw.connect(lw); lw.connect(gw); gw.connect(out); sw.start(); nodes.push(sw);
-      nodes.push(lfo(0.045, 180, lw.frequency, 320), lfo(0.032, cfg.wind * 0.5, gw.gain, cfg.wind));
-      var sr = loop(pink, 0.8), br = ac.createBiquadFilter(), gr = ac.createGain(); br.type = 'bandpass'; br.Q.value = 0.8; gr.gain.value = cfg.wind * 0.09; // grass rustle
-      sr.connect(br); br.connect(gr); gr.connect(out); sr.start(); nodes.push(sr, lfo(0.06, 500, br.frequency, 1500), lfo(0.032, cfg.wind * 0.08, gr.gain, cfg.wind * 0.09));
-    }
-    if (cfg.birds) { // a few distant, soft calls now and then
-      var call = function () {
-        var t = ac.currentTime + 0.05, notes = 2 + Math.floor(Math.random() * 3), base = 2300 + Math.random() * 1300, pan = ac.createStereoPanner ? ac.createStereoPanner() : null, bus = ac.createGain();
-        bus.gain.value = 0.05 * cfg.birds; if (pan) { pan.pan.value = Math.random() * 1.4 - 0.7; bus.connect(pan); pan.connect(out); } else bus.connect(out);
-        for (var k = 0; k < notes; k++) { var o = ac.createOscillator(), g = ac.createGain(), st = t + k * (0.16 + Math.random() * 0.08), d = 0.09 + Math.random() * 0.07, f = base * (1 + (Math.random() - 0.4) * 0.25);
-          o.type = 'sine'; o.frequency.setValueAtTime(f, st); o.frequency.exponentialRampToValueAtTime(f * (1.12 + Math.random() * 0.2), st + d * 0.6); o.frequency.exponentialRampToValueAtTime(f * 0.92, st + d);
-          g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(1, st + 0.015); g.gain.exponentialRampToValueAtTime(0.001, st + d); o.connect(g); g.connect(bus); o.start(st); o.stop(st + d + 0.02); }
-        timers.push(setTimeout(call, 4000 + Math.random() * 9000));
-      };
-      timers.push(setTimeout(call, 1500));
-    }
-    if (cfg.thunder) { // a very soft rumble far away every 25-50 s
-      var rumble = function () { var s = ac.createBufferSource(), lp3 = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
-        s.buffer = brown; lp3.type = 'lowpass'; lp3.frequency.value = 110; s.connect(lp3); lp3.connect(g); g.connect(out);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 2.2); g.gain.exponentialRampToValueAtTime(0.001, t + 8); s.start(t); s.stop(t + 8.1);
-        timers.push(setTimeout(rumble, 25000 + Math.random() * 25000)); };
-      timers.push(setTimeout(rumble, 7000));
-    }
-    out.gain.linearRampToValueAtTime(1, ac.currentTime + 3.5);
-    return { stop: function () { timers.forEach(clearTimeout); var t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 1.5);
-      setTimeout(function () { nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); out.disconnect(); send.disconnect(); }, 1700); } };
+  function thunderNow() {
+    if (!ac || !on) return; var s = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+    s.buffer = brown; lp.type = 'lowpass'; lp.frequency.value = 140; s.connect(lp); lp.connect(g); g.connect(mix);
+    var peak = Math.max(0.0001, 0.9 * S.thunder); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 6.5);
+    s.start(t); s.stop(t + 6.6); if (!reduce && S.thunder > 0.05) flash = Math.min(1, 0.4 + S.thunder * 0.4);
   }
-  function start() {
-    if (!ac) { ac = new AC(); master = ac.createGain(); master.gain.value = 0.13; master.connect(ac.destination); verb = makeVerb(); }
+  function scheduleThunder(first) { clearTimeout(thunderTimer); if (!on || S.thunder <= 0.01) return;
+    thunderTimer = setTimeout(function () { thunderNow(); scheduleThunder(); }, first ? 6000 : (S.every * (0.7 + Math.random() * 0.6)) * 1000); }
+  function startAudio() {
+    if (!AC) return;
+    if (!ac) {
+      ac = new AC(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+      warmF = ac.createBiquadFilter(); warmF.type = 'lowpass'; warmF.frequency.value = warmHz(); warmF.Q.value = 0.5; warmF.connect(master);
+      mix = ac.createGain(); var dry = ac.createGain(); mix.connect(dry); dry.connect(warmF);
+      var len = Math.floor(ac.sampleRate * 3), ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) * 0.5; }
+      var conv = ac.createConvolver(); conv.buffer = ir; wet = ac.createGain(); wet.gain.value = S.space * 0.6; mix.connect(conv); conv.connect(wet); wet.connect(warmF);
+      var white = noiseBuffer(4, 'white'), pink = noiseBuffer(5, 'pink'); brown = noiseBuffer(6, 'brown');
+      var s1 = loop(pink), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500; lp.type = 'lowpass'; lp.frequency.value = 7000;
+      G.rain = ac.createGain(); G.rain.gain.value = S.rain; s1.connect(hp); hp.connect(lp); lp.connect(G.rain); G.rain.connect(mix); s1.start();
+      G.rainL = lfo(0.07, S.rain * 0.12, G.rain.gain);
+      var s2 = loop(white, 0.97), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 0.6;
+      G.hiss = ac.createGain(); G.hiss.gain.value = S.rain * S.hiss; s2.connect(bp); bp.connect(G.hiss); G.hiss.connect(mix); s2.start();
+      [['d1', 3.7, 1, -0.35], ['d2', 5.3, 0.93, 0.35]].forEach(function (p, i) { var s = loop(dropBuffer(p[1], 260), p[2]); G[p[0]] = ac.createGain(); G[p[0]].gain.value = S.drops * (i ? 0.7 : 1);
+        s.connect(G[p[0]]); if (ac.createStereoPanner) { var pn = ac.createStereoPanner(); pn.pan.value = p[3]; G[p[0]].connect(pn); pn.connect(mix); } else G[p[0]].connect(mix); s.start(ac.currentTime + i * 0.37); });
+      var sw = loop(brown), lw = ac.createBiquadFilter(); lw.type = 'lowpass'; lw.Q.value = 2.5; lw.frequency.value = 380; G.wind = ac.createGain(); G.wind.gain.value = S.wind;
+      sw.connect(lw); lw.connect(G.wind); G.wind.connect(mix); sw.start(); lfo(0.06, 260, lw.frequency); G.windL = lfo(0.045, S.wind * 0.45, G.wind.gain);
+      var sw2 = loop(white, 0.5), bw = ac.createBiquadFilter(); bw.type = 'bandpass'; bw.Q.value = 9; bw.frequency.value = 620; G.whistle = ac.createGain(); G.whistle.gain.value = S.wind * 0.05;
+      sw2.connect(bw); bw.connect(G.whistle); G.whistle.connect(mix); sw2.start(); lfo(0.03, 180, bw.frequency);
+    }
     if (ac.state === 'suspended') ac.resume();
-    if (current) current.stop(); current = build(SOUNDS[choice]); window.__rainLevel = SOUNDS[choice].vis;
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(S.volume, ac.currentTime, 0.8);
+    scheduleThunder(true);
   }
-  function stop() { if (current) { current.stop(); current = null; } }
+  function stopAudio() { if (!ac) return; clearTimeout(thunderTimer); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, 0.35); }
 
-  // ---------- floating control ----------
+  // ---------- controls: sound button + settings panel ----------
+  var ROWS = [
+    ['volume', 'Volume', 0, 0.8, 0.01], ['rain', 'Rain', 0, 1.2, 0.01], ['hiss', 'Rain brightness', 0, 0.6, 0.01], ['drops', 'Raindrops', 0, 1.2, 0.01],
+    ['wind', 'Wind', 0, 1, 0.01], ['warmth', 'Warmth (softer)', 0, 1, 0.01], ['space', 'Open-air echo', 0, 1, 0.01],
+    ['thunder', 'Thunder loudness', 0, 1.6, 0.01], ['every', 'Thunder every', 10, 90, 1], ['visual', 'Rain on screen', 0, 1, 0.01]
+  ];
   var wrap = document.createElement('div'); wrap.className = 'snd';
-  var opts = Object.keys(SOUNDS).map(function (k) { return '<button type="button" class="snd-o" data-k="' + k + '" aria-pressed="false">' + SOUNDS[k].label + '</button>'; }).join('');
-  wrap.innerHTML = '<div class="snd-list" role="group" aria-label="Choose a sound">' + opts + '</div>' +
-    '<button type="button" class="snd-b" aria-pressed="false" aria-label="Play nature sound">' +
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
+  wrap.innerHTML = '<div class="snd-panel" id="sndPanel" role="group" aria-label="Sound settings" hidden><div class="snd-h">Distant storm settings</div>' +
+    ROWS.map(function (r) { return '<label class="snd-r"><span>' + r[1] + '</span><input type="range" data-k="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '"><output data-o="' + r[0] + '"></output></label>'; }).join('') +
+    '<div class="snd-a"><button type="button" class="snd-t">Thunder now</button><button type="button" class="snd-reset">Reset</button><button type="button" class="snd-copy">Copy settings</button></div>' +
+    '<textarea class="snd-out" readonly rows="2" aria-label="Your settings"></textarea></div>' +
+    '<button type="button" class="snd-g" aria-expanded="false" aria-controls="sndPanel" aria-label="Sound settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>' +
+    '<button type="button" class="snd-b" aria-pressed="false" aria-label="Play nature sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
   document.body.appendChild(wrap);
-  var btn = wrap.querySelector('.snd-b');
-  function paint() {
-    wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', on ? 'Mute nature sound' : 'Play nature sound');
-    wrap.querySelectorAll('.snd-o').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === choice ? 'true' : 'false'); });
+  var btn = wrap.querySelector('.snd-b'), gear = wrap.querySelector('.snd-g'), panel = wrap.querySelector('.snd-panel'), outTxt = wrap.querySelector('.snd-out');
+  function fmt(k) { return k === 'every' ? S[k] + ' s' : Math.round(S[k] * 100) + '%'; }
+  function refresh() {
+    wrap.querySelectorAll('input[type=range]').forEach(function (inp) { inp.value = S[inp.dataset.k]; });
+    wrap.querySelectorAll('output').forEach(function (o) { o.textContent = fmt(o.dataset.o); });
+    outTxt.value = JSON.stringify(S);
   }
-  btn.addEventListener('click', function () { on = !on; if (on) start(); else stop(); paint(); });
-  wrap.querySelectorAll('.snd-o').forEach(function (b) { b.addEventListener('click', function () {
-    choice = b.dataset.k; try { localStorage.setItem('meadowSound2', choice); } catch (e) {}
-    on = true; start(); paint(); }); });
+  function paint() { wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', on ? 'Mute nature sound' : 'Play nature sound'); }
+  wrap.querySelectorAll('input[type=range]').forEach(function (inp) {
+    inp.addEventListener('input', function () { var k = inp.dataset.k; S[k] = parseFloat(inp.value); setLive(k); if (k === 'thunder' || k === 'every') scheduleThunder(); refresh(); save(); });
+  });
+  wrap.querySelector('.snd-t').addEventListener('click', function () { if (!on) { on = true; startAudio(); paint(); setTimeout(thunderNow, 400); } else thunderNow(); });
+  wrap.querySelector('.snd-reset').addEventListener('click', function () { for (var k in DEF) { S[k] = DEF[k]; setLive(k); } scheduleThunder(); refresh(); save(); });
+  wrap.querySelector('.snd-copy').addEventListener('click', function (e) {
+    outTxt.select(); var b = e.currentTarget;
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy settings'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(outTxt.value).then(done, done); else done();
+  });
+  gear.addEventListener('click', function () { var open = panel.hidden; panel.hidden = !open; gear.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+  btn.addEventListener('click', function () { on = !on; if (on) startAudio(); else stopAudio(); paint(); });
   document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
-  paint();
+  refresh(); paint();
 })();
