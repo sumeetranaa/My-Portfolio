@@ -1,0 +1,568 @@
+// Meadow hero: real-time sky, rolling grass hills, a wordmark behind the crest, objects in the grass.
+// Preview build. Variant via ?g=1 (noon) | 2 (golden hour) | 3 (dusk).
+import * as THREE from 'three';
+
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const g = (location.search.match(/[?&]g=(\d)/) || [])[1] || '1';
+  const body = document.body;
+  body.classList.add('meadow', 'meadow-g' + g);
+
+  const PRESETS = {
+    1: { // noon
+      top: '#BCD8F4', mid: '#98CBFD', hor: '#D3E6FA', sun: [-0.5, 0.62, -0.45], sunCol: '#FFF6E6', glow: '#FFFFFF', glowAmt: 0.25,
+      cloud: '#FFFFFF', cloudShade: '#A2B6D6', cover: 0.5, fog: '#CFE1F4', hills: ['#8DB0DA', '#7499C2', '#5F9292'],
+      gBase: '#223E24', gMid: '#557F3E', gTip: '#BCD27E', ground: '#35522B', trans: '#E8FF9A', word: '#FFFFFF', wordA: 1,
+      hemiSky: '#CFE3FF', hemiGround: '#3E6B2A', skyCloudScale: 12, skyCloudHeight: 0.18, skyCloudSide: 1, exposure: 1.0, motes: '#FFFFFF', moteN: 90, moteGlow: 0.5
+    },
+    2: { // golden hour
+      top: '#7E97CF', mid: '#C9B9C8', hor: '#FFD9A6', sun: [-0.55, 0.16, -0.82], sunCol: '#FFC27A', glow: '#FFD08A', glowAmt: 0.9,
+      cloud: '#FFE8CC', cloudShade: '#B69AB0', cover: 0.46, fog: '#F4D2AE', hills: ['#B9A3B9', '#A99A9E', '#7E8A55'],
+      gBase: '#2D4A14', gMid: '#7A8E2A', gTip: '#F2D46E', ground: '#34461A', trans: '#FFD27A', word: '#FFF6EA', wordA: 1,
+      hemiSky: '#FFDDB8', hemiGround: '#4A4A20', exposure: 1.0, motes: '#FFD9A0', moteN: 140, moteGlow: 0.9
+    },
+    3: { // dusk
+      top: '#141B45', mid: '#43417F', hor: '#EE9F84', sun: [0.25, 0.05, -0.97], sunCol: '#FF9F7A', glow: '#FF9C7C', glowAmt: 0.75,
+      cloud: '#B590B4', cloudShade: '#3A3670', cover: 0.44, fog: '#6E5C8E', hills: ['#4A4479', '#3C3B66', '#24314A'],
+      gBase: '#0D1E1A', gMid: '#1F3B2C', gTip: '#6E8A5C', ground: '#10201A', trans: '#FFB08A', word: '#FFE8DC', wordA: 0.92,
+      hemiSky: '#6C64B0', hemiGround: '#14201C', exposure: 1.0, motes: '#FFE58A', moteN: 220, moteGlow: 1.6
+    }
+  };
+  const P = PRESETS[g] || PRESETS[1];
+  const C = (h) => new THREE.Color(h);
+
+  // ---------- renderer ----------
+  const canvas = document.createElement('canvas');
+  canvas.className = 'meadow-cv';
+  canvas.setAttribute('aria-hidden', 'true');
+  body.insertBefore(canvas, body.firstChild);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch (e) { body.classList.add('meadow-nogl'); canvas.remove(); return; }
+  const small = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 700;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = P.exposure;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+  const sunDir = new THREE.Vector3().fromArray(P.sun).normalize();
+
+  // ---------- shared GLSL ----------
+  const NOISE = `
+    float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+    float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
+    float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
+  `;
+  const FOG = `
+    uniform vec3 uFog; uniform float uFogNear; uniform float uFogFar;
+    vec3 applyFog(vec3 c, float d, float y){ float f=smoothstep(uFogNear,uFogFar,d); f=pow(f,1.25); f*=mix(1.,.75,clamp(y/8.,0.,1.)); return mix(c,uFog,clamp(f,0.,1.)); }
+  `;
+  const fogU = { uFog: { value: C(P.fog) }, uFogNear: { value: 18 }, uFogFar: { value: 150 } };
+  const timeU = { value: 0 };
+
+  // ===== SKY SECTION START (sky agent owns this) =====
+  // ---------- sky (fullscreen, real view rays) ----------
+  // Cumulus banks live in (azimuth, elevation) space so they read as tall, rounded towers near the
+  // horizon instead of foreshortened streaks. Density = warped fbm minus a height envelope; light is
+  // marched 2 taps toward the sun; bellies are shaded; aerial haze near the horizon.
+  const skyMat = new THREE.ShaderMaterial({
+    depthWrite: false, depthTest: false,
+    uniforms: {
+      uTime: timeU, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
+      uTop: { value: C(P.top) }, uMid: { value: C(P.mid) }, uHor: { value: C(P.hor) },
+      uSun: { value: sunDir }, uSunCol: { value: C(P.sunCol) }, uGlow: { value: C(P.glow) }, uGlowAmt: { value: P.glowAmt },
+      uCloud: { value: C(P.cloud) }, uCloudShade: { value: C(P.cloudShade) }, uCover: { value: P.cover }, uStars: { value: g === '3' ? 1 : 0 },
+      uCScale: { value: P.skyCloudScale || 9 }, uCHeight: { value: P.skyCloudHeight || 0.15 }, uCSide: { value: P.skyCloudSide == null ? 1 : P.skyCloudSide },
+      uAspect: { value: 1 }
+    },
+    vertexShader: `varying vec2 vNdc; void main(){ vNdc=position.xy; gl_Position=vec4(position.xy,.9999,1.); }`,
+    fragmentShader: NOISE + `
+      varying vec2 vNdc; uniform float uTime; uniform mat4 uInvProj; uniform mat4 uCamWorld;
+      uniform vec3 uTop,uMid,uHor,uSun,uSunCol,uGlow,uCloud,uCloudShade; uniform float uGlowAmt,uCover,uStars;
+      uniform float uCScale,uCHeight,uCSide,uAspect;
+      // envelope height of the cloud bank at this azimuth / screen x
+      float env(float az, float sx){
+        float pr=smoothstep(1.2,.5,uAspect);                            // portrait: lower, broader banks
+        float side=smoothstep(mix(.2,-.1,pr),mix(.85,1.1,pr),abs(sx));                       // banks on left + right
+        float lump=smoothstep(.45,.85,vnoise(vec2(az*4.+3.1,1.7)));      // a few small heaps elsewhere
+        float m=max(side*uCSide*(.75+.5*vnoise(vec2(az*2.3,5.)))*mix(1.,.72,step(sx,0.)), lump*.3);
+        return m*uCHeight*mix(1.,.8,pr);
+      }
+      // round "cauliflower" puffs: max of random spheres per cell (2D worley-style), two sizes
+      float puff(vec2 q){ vec2 i=floor(q), f=fract(q); float v=0.;
+        for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); vec2 c=i+g;
+          vec2 o=vec2(hash(c),hash(c+19.19)); float r=.55+.5*hash(c+7.7); float dd=length(g+o-f)/r;
+          v=max(v,sqrt(max(0.,1.-dd*dd))); }
+        return v; }
+      float dens(vec2 q, float e, float H){
+        float h=(e+.012)/max(H,1e-3);
+        float n=.62*puff(q)+.30*puff(q*2.3+5.3)+.16*vnoise(q*6.1)-.04;
+        return n-mix(.22,.80,clamp(h,0.,1.4))-smoothstep(.75,1.15,h)*.6 - smoothstep(.12,-.25,h)*.35;
+      }
+      void main(){
+        vec4 v=uInvProj*vec4(vNdc,1.,1.); v/=v.w; vec3 dir=normalize((uCamWorld*vec4(v.xyz,0.)).xyz);
+        float e=dir.y;
+        // sky gradient: pale hazy horizon -> saturated mid blue -> slightly softer top
+        vec3 col=mix(uHor,uMid,smoothstep(-.01,.11,e));
+        col=mix(col,uTop,smoothstep(.10,.42,e));
+        float s=max(dot(dir,uSun),0.);
+        col+=uGlow*(pow(s,6.)*.25+pow(s,48.)*.5)*uGlowAmt; col+=uSunCol*smoothstep(.9994,.9998,s)*2.;
+        if(uStars>.5){ vec2 sp=dir.xz/(dir.y+.25)*120.; float st=step(.9965,hash(floor(sp))); col+=vec3(st)*smoothstep(.12,.5,e)*(.5+.5*sin(uTime*2.+hash(floor(sp))*40.)); }
+        float az=atan(dir.x,-dir.z);
+        // very faint high veil so the upper sky is not a dead gradient (kept low-contrast for text)
+        if(e>0.){
+          vec2 hp=dir.xz/(e+.12)*1.1+vec2(uTime*.004,0.);
+          float hv=fbm(hp*vec2(.6,1.6));
+          col=mix(col,mix(uMid,vec3(1.),.55),smoothstep(.5,.85,hv)*.22*smoothstep(.05,.2,e));
+        }
+        float H=env(az,vNdc.x);
+        if(e>-.02 && e<H*1.45+.01){
+          vec2 q=vec2(az,e)*uCScale; q.x+=uTime*.0025*uCScale;
+          vec2 w=vec2(vnoise(q*.7+1.3),vnoise(q*.7+7.1))-.5;
+          q+=w*.6;
+          float d=dens(q,e,H);
+          float a=smoothstep(-.01,.11,d)*.96;
+          if(a>.001){
+            // light march toward the sun (projected into az/elev space: mostly up, a bit toward the sun azimuth)
+            float sAz=atan(uSun.x,-uSun.z);
+            vec2 L=normalize(vec2(clamp(sAz-az,-1.,1.)*.7,1.));
+            float st=.022;
+            float d1=dens(q+L*st*uCScale*.9,e+L.y*st*.9,H);
+            float d2=dens(q+L*st*uCScale*2.2,e+L.y*st*2.2,H);
+            float od=max(d1,0.)*1.+max(d2,0.)*.6;
+            float lit=exp(-od*7.);
+            float h=clamp((e+.012)/max(H,1e-3),0.,1.);
+            float belly=smoothstep(.0,.55,h);
+            vec3 cc=mix(uCloudShade,uCloud,clamp(lit*.85+belly*.25,0.,1.));
+            cc*=mix(.92,1.,belly);
+            // thin silver rim where density is low and the sun is behind the edge
+            cc+=uSunCol*(1.-smoothstep(0.,.10,d))*.12*lit;
+            cc+=uGlow*pow(s,6.)*.25*uGlowAmt;
+            // aerial perspective: bases sink into the horizon haze
+            cc=mix(cc,uHor,.35*(1.-smoothstep(.0,.06,e)));
+            cc=mix(cc,col,.22*(1.-lit)+.08);                                // shaded parts pick up the sky tint
+            col=mix(col,cc,a);
+          }
+        }
+        col+=(hash(gl_FragCoord.xy+fract(uTime))-.5)/255.;
+        gl_FragColor=vec4(col,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
+  sky.frustumCulled = false; sky.renderOrder = -10;
+  sky.onBeforeRender = (r, s, cam) => { skyMat.uniforms.uAspect.value = cam.aspect || 1; };
+  scene.add(sky);
+
+  // ===== SKY SECTION END =====
+
+  // ===== GROUND SECTION START (grass agent owns this) =====
+  // ---------- terrain height (JS) ----------
+  // Layered rolling ridges, one behind another: a foreground lawn lip, a middle ridge, a lower valley,
+  // the main crest (CREST_Z) and a taller back ridge peeking over it, plus a big smooth hill rising on the left.
+  function h2(x, y) { let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function vn(x, y) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy; const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = h2(ix, iy), b = h2(ix + 1, iy), c = h2(ix, iy + 1), d = h2(ix + 1, iy + 1); return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy; }
+  function fb(x, y) { let s = 0, a = 0.5; for (let i = 0; i < 4; i++) { s += a * vn(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= 0.5; } return s; }
+  const sq = (v) => v * v;
+  // one ridge: a soft, asymmetric gaussian band whose centre line and height wander along x
+  function ridge(x, z, zc, amp, wf, wb) { const dz = z - zc; return amp * Math.exp(-sq(dz / (dz > 0 ? wf : wb))); }
+  function H(x, z) {
+    let y = 0.08;
+    // R1: foreground ridge (its camera-facing slope is the stage under the cards)
+    y += ridge(x, z, 4.2 + 1.3 * Math.sin(x * 0.21 + 1.3), 0.66 + 0.2 * Math.sin(x * 0.29 + 0.4), 2.3, 2.5);
+    // R2: middle ridge crossing the view, deep valley behind it
+    y += ridge(x, z, -3.2 + 1.6 * Math.sin(x * 0.15 + 2.2), 0.66 + 0.22 * Math.sin(x * 0.19 + 0.2) + 0.16 * Math.sin(x * 0.41 + 1.0) + 0.25 * (fb(x * 0.06 + 5, 2.1) - 0.5), 2.3, 2.6);
+    // R3: main crest (CREST_Z) under the hero text
+    y += ridge(x, z, -12 + 1.3 * Math.sin(x * 0.11 + 0.4), 1.45 + 0.35 * Math.sin(x * 0.075 + 0.8) + 0.22 * Math.sin(x * 0.21 + 1.9) + 0.45 * (fb(x * 0.04 + 2, 1.7) - 0.5), 3.0, 5.0);
+    // R4: taller back ridge peeking over the crest, hazier with distance
+    y += ridge(x, z, -31 + 3 * Math.sin(x * 0.07 + 1.1), 2.7 + 1.0 * Math.sin(x * 0.05 + 2.6) + 0.8 * (fb(x * 0.03 + 8, 4.2) - 0.5), 6, 8);
+    // big smooth hill rising on the left
+    y += 2.2 * Math.exp(-sq((x + 10.5) / 6.5) - sq((z + 9) / 5.5));
+    // overall fall-off into the far valley, gentle micro roll
+    y += -2.4 / (1 + Math.exp((z + 44) / 4));
+    y += (fb(x * 0.09 + 3, z * 0.09) - 0.5) * (z > -20 ? 0.2 : 0.12);
+    return y;
+  }
+  const CREST_Z = -12;
+  // shading helpers shared by ground + grass: exaggerated normal (reads the hill form) and curvature AO
+  const G_NK = 3.2;
+  function gInfo(x, z, out, o) {
+    const e = 0.35, dx = (H(x + e, z) - H(x - e, z)) / (2 * e), dz = (H(x, z + e) - H(x, z - e)) / (2 * e);
+    let nx = -dx * G_NK, ny = 1, nz = -dz * G_NK; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+    const k = 1.8, h0 = H(x, z), lap = (H(x + k, z) + H(x - k, z) + H(x, z + k) + H(x, z - k) - 4 * h0) / (k * k);
+    const ao = Math.min(1.25, Math.max(0.55, 1 - lap * 3.2));
+    out[o] = nx; out[o + 1] = ny; out[o + 2] = nz; out[o + 3] = ao;
+  }
+  // GLSL shared lawn shading: albedo (height-in-blade, clumps, hue patches) + sun/sky light
+  const GSHADE = `
+    uniform vec3 uBase,uMidC,uTip,uSun,uSunCol,uHemi,uKey;
+    float gClump(vec2 xz){ return fbm(xz*.75+vec2(1.7,4.2)); }
+    // pa: hue patches, pz: brightness patches (low frequency; the grass computes them per blade in the vertex shader)
+    vec2 gPatch(vec2 xz){ return vec2(fbm(xz*.05+vec2(3.1,7.7)), fbm(xz*.22+vec2(9.,2.))); }
+    vec3 gAlbedoP(float t, float var, vec2 pp){
+      float hue=smoothstep(.32,.72,pp.x);
+      vec3 mid=mix(uMidC*vec3(.86,1.,1.08), uMidC*vec3(1.16,1.06,.78), hue);
+      vec3 tip=mix(uTip*vec3(.84,.97,1.06), uTip*vec3(1.07,1.04,.8), hue);
+      vec3 c=mix(uBase,mid,smoothstep(0.,.55,t)); c=mix(c,tip,smoothstep(.35,1.,t)*(.5+.5*var));
+      return c*(.8+.4*var)*(.88+.24*pp.y);
+    }
+    vec3 gAlbedo(vec2 xz, float t, float var){ return gAlbedoP(t,var,gPatch(xz)); }
+    float gLit(vec3 N){ return smoothstep(.18,.97,dot(N,uKey)); }
+    vec3 gLight(vec3 alb, float lit, float ao){
+      vec3 sh=alb*vec3(.78,1.,1.3);
+      vec3 c=sh*uHemi*.5*ao + alb*uSunCol*lit*1.3*mix(.6,1.,ao) + uHemi*.022*(1.-lit*.6);
+      return mix(c, c*vec3(1.06,1.02,.9), lit*lit);
+    }
+  `;
+  const gKey = new THREE.Vector3(sunDir.x * 0.6, Math.max(0.2, sunDir.y) * 1.6 + 0.4, sunDir.z * 0.6).normalize();
+  // ---------- ground (the carpet under and beyond the blades, same shading as the grass) ----------
+  const groundGeo = new THREE.PlaneGeometry(260, 150, 260, 170);
+  groundGeo.rotateX(-Math.PI / 2); groundGeo.translate(0, 0, -60);
+  { const pa = groundGeo.attributes.position, gi = new Float32Array(pa.count * 4);
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); pa.setY(i, H(x, z)); gInfo(x, z, gi, i * 4); }
+    groundGeo.setAttribute('aG', new THREE.BufferAttribute(gi, 4)); groundGeo.computeVertexNormals(); }
+  const groundMat = new THREE.ShaderMaterial({
+    uniforms: { ...fogU, uBase: { value: C(P.gBase) }, uMidC: { value: C(P.gMid) }, uTip: { value: C(P.gTip) }, uSun: { value: sunDir }, uKey: { value: gKey }, uSunCol: { value: C(P.sunCol) }, uHemi: { value: C(P.hemiSky) }, uGround: { value: C(P.ground) } },
+    vertexShader: `attribute vec4 aG; varying vec3 vW; varying vec4 vG; varying float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vG=aG; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: NOISE + FOG + GSHADE + `varying vec3 vW; varying vec4 vG; varying float vD; uniform vec3 uGround;
+      void main(){
+        float far=smoothstep(5.,30.,vD);
+        float var=gClump(vW.xz)*.7+.15;
+        float t=mix(.5,.85,far);
+        vec3 alb=mix(uGround*1.05,gAlbedo(vW.xz,t,var),.3+.7*far);
+        // fine velvet mottling on the far carpet (where blades are sub-pixel)
+        float mott=fbm(vW.xz*vec2(1.6,2.4)); alb*=.9+.2*mott;
+        float ao=vG.w*mix(.84,1.,far);
+        vec3 c=gLight(alb,gLit(normalize(vG.xyz)),ao);
+        gl_FragColor=vec4(applyFog(c,vD*.85,vW.y),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  scene.add(new THREE.Mesh(groundGeo, groundMat));
+  // ===== GROUND SECTION END =====
+
+  // ===== FARHILLS SECTION START (sky agent owns this) =====
+  // ---------- far hills: layered ranges with slope shading, aerial haze and a soft (DOF-like) silhouette ----------
+  const hillDefs = [
+    { z: -210, base: 14, amp: 16, f: 0.012, seed: 11, haze: 0.36, soft: 0.6 },
+    { z: -155, base: 7.0, amp: 10, f: 0.022, seed: 4, haze: 0.2, soft: 0.42 },
+    { z: -105, base: 2.4, amp: 5, f: 0.034, seed: 7, haze: 0.08, soft: 0.28 }
+  ];
+  hillDefs.forEach((d, i) => {
+    const N = 260, W = 560, pos = [], idx = [], al = [], sl = [], tp = [];
+    const ridge = (x) => d.base + d.amp * (fb(x * d.f + d.seed, d.seed) - 0.35) + Math.sin(x * d.f * 0.7 + d.seed) * d.amp * 0.35;
+    for (let k = 0; k <= N; k++) {
+      const x = -W / 2 + W * k / N;
+      const top = ridge(x), zt = d.z + (fb(x * 0.05, i) - 0.5) * 6;
+      const s = (ridge(x + 1.5) - ridge(x - 1.5)) / 3;
+      pos.push(x, -12, d.z, x, top, zt, x, top + d.soft, zt);
+      al.push(1, 1, 0); sl.push(s, s, s); tp.push(top, top, top);
+      if (k < N) { const a = k * 3; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+    geo.setAttribute('aA', new THREE.Float32BufferAttribute(al, 1)); geo.setAttribute('aS', new THREE.Float32BufferAttribute(sl, 1)); geo.setAttribute('aTop', new THREE.Float32BufferAttribute(tp, 1));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      uniforms: { ...fogU, uCol: { value: C(P.hills[i]) }, uHaze: { value: d.haze }, uHor: { value: C(P.hor) }, uSun: { value: sunDir }, uAmp: { value: d.amp }, uSeed: { value: d.seed } },
+      vertexShader: `attribute float aA,aS,aTop; varying float vA,vS,vTop; varying vec3 vW; void main(){ vA=aA; vS=aS; vTop=aTop; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: NOISE + FOG + `varying float vA,vS,vTop; varying vec3 vW; uniform vec3 uCol,uHor,uSun; uniform float uHaze,uAmp,uSeed;
+        void main(){
+          float depth=max(vTop-vW.y,0.);
+          // slope facing the sun is lit, the other side falls into soft shade; strongest near the ridge
+          float lam=clamp(.5-vS*uSun.x*6.,0.,1.);
+          float n=fbm(vec2(vW.x*.09+uSeed,vW.y*.22));          // spurs / tree mottling
+          float sh=mix(.72,1.18,lam)+(n-.5)*.3;
+          sh=mix(sh,1.,smoothstep(0.,uAmp*1.4,depth)*.5);
+          vec3 c=uCol*sh;
+          c*=mix(1.10,.86,smoothstep(0.,uAmp*.8,depth));              // crest catches more light
+          // aerial perspective: more haze toward the base (denser air) and with distance
+          float hz=uHaze+.22*smoothstep(0.,uAmp*1.2,depth);
+          c=mix(c,mix(uFog,uHor,.5),clamp(hz,0.,.9));
+          gl_FragColor=vec4(c,vA);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const m = new THREE.Mesh(geo, mat); m.renderOrder = -5 + i; scene.add(m);
+  });
+
+  // ===== FARHILLS SECTION END =====
+
+  // ---------- wordmark behind the crest ----------
+  const word = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uMap: { value: null }, uCol: { value: C(P.word) }, uHor: { value: C(P.hor) }, uA: { value: 0 }, uWordA: { value: P.wordA } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    toneMapped: false,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform vec3 uCol,uHor; uniform float uA,uWordA;
+      void main(){ float a=texture2D(uMap,vUv).a; vec3 c=mix(uHor,uCol,.9+.1*vUv.y); gl_FragColor=vec4(c,a*uA*uWordA);
+        #include <colorspace_fragment>
+      }`
+  }));
+  word.renderOrder = 1; word.visible = false; scene.add(word);
+  let wordAspect = 3.6;
+  function buildWord() {
+    const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 640;
+    const FONT = '650 460px Onest, Inter, system-ui, sans-serif'; const x = cv.getContext('2d'); x.font = FONT;
+    try { x.letterSpacing = '-28px'; } catch (e) {}
+    const txt = 'sumeet', m = x.measureText(txt);
+    const w = m.width + 40, asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    cv.width = Math.ceil(w); cv.height = Math.ceil(asc + desc + 40);
+    const y = cv.getContext('2d'); y.font = FONT; try { y.letterSpacing = '-28px'; } catch (e) {}
+    y.fillStyle = '#fff'; y.textBaseline = 'alphabetic'; y.fillText(txt, 20, asc + 20);
+    const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8; tex.colorSpace = THREE.SRGBColorSpace;
+    word.material.uniforms.uMap.value = tex; wordAspect = cv.width / cv.height; word.visible = true; if (vw) { layoutScene(); kick(); }
+  }
+  const WORD_Z = -40, CAM_Y = 2.0, CAM_Z = 13;
+  let wordBaseY = 0;
+  function crestTop() { let m = 1e9; for (let x = -9; x <= 9; x += 1) m = Math.min(m, H(x, CREST_Z)); return m + 0.3; }
+  function layoutWord() {} // replaced by layoutScene below
+  // wordmark removed at the user's request (kept the code path off)
+
+  // ===== GRASS SECTION START (grass agent owns this) =====
+  // ---------- grass ----------
+  // Fine, dense blades near the camera (log-distributed in depth, wider + sparser with distance),
+  // shaded with the terrain's exaggerated normal + curvature AO so the ridges read, translucent tips.
+  const BLADES = small ? 44000 : 140000;
+  const seg = 5, bpos = [], bidx = [];
+  for (let i = 0; i <= seg; i++) { const t = i / seg; if (i < seg) { bpos.push(-0.5, t, 0, 0.5, t, 0); } else bpos.push(0, 1, 0); }
+  for (let i = 0; i < seg - 1; i++) { const a = i * 2; bidx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  bidx.push((seg - 1) * 2, (seg - 1) * 2 + 1, seg * 2);
+  const bgeo = new THREE.InstancedBufferGeometry();
+  bgeo.setAttribute('position', new THREE.Float32BufferAttribute(bpos, 3)); bgeo.setIndex(bidx);
+  const off = new Float32Array(BLADES * 3), prm = new Float32Array(BLADES * 4), gin = new Float32Array(BLADES * 4);
+  let rs = 1234567; const R = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
+  {
+    const ar = innerWidth / Math.max(1, innerHeight), fov = ar < 1 ? 44 : ar < 1.4 ? 34 : 30;
+    const ht = Math.max(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * ar, small ? 0.2 : 0.5) * 1.1;
+    const D0 = small ? 3.5 : 4.8, D1 = 37;
+    for (let i = 0; i < BLADES; i++) {
+      const u = Math.pow(R(), 0.9);
+      const d = D0 * Math.pow(D1 / D0, u); // distance from the camera plane (z=13)
+      const z = 13 - d;
+      const x = (R() * 2 - 1) * (ht * d + 1.7);
+      off[i * 3] = x; off[i * 3 + 1] = H(x, z); off[i * 3 + 2] = z;
+      gInfo(x, z, gin, i * 4);
+      const tall = 0.72 + 0.6 * fb(x * 0.45 + 11, z * 0.45 + 3); // taller / shorter clumps
+      const sc = 1.05 - 0.55 * THREE.MathUtils.smoothstep(d, 3, 17) + 0.004 * d;
+      prm[i * 4] = (0.12 + R() * 0.14) * tall * sc;                 // height
+      prm[i * 4 + 1] = (0.0055 + R() * 0.0055) * (1 + d * 0.1);      // width (wider far away for coverage)
+      prm[i * 4 + 2] = (R() * 2 - 1) * 1.2;                          // facing jitter
+      prm[i * 4 + 3] = R();
+    }
+  }
+  bgeo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3));
+  bgeo.setAttribute('aP', new THREE.InstancedBufferAttribute(prm, 4)); bgeo.setAttribute('aG', new THREE.InstancedBufferAttribute(gin, 4));
+  bgeo.instanceCount = BLADES;
+  const mouseW = new THREE.Vector3(999, 0, 999);
+  const grassMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: {
+      ...fogU, uTime: timeU, uWind: { value: reduce ? 0 : 1 }, uMouse: { value: mouseW }, uMouseOn: { value: 0 },
+      uBase: { value: C(P.gBase) }, uMidC: { value: C(P.gMid) }, uTip: { value: C(P.gTip) }, uTrans: { value: C(P.trans) },
+      uSun: { value: sunDir }, uKey: { value: gKey }, uSunCol: { value: C(P.sunCol) }, uHemi: { value: C(P.hemiSky) }
+    },
+    vertexShader: NOISE + `
+      vec2 gPatch(vec2 xz){ return vec2(fbm(xz*.05+vec2(3.1,7.7)), fbm(xz*.22+vec2(9.,2.))); }
+      attribute vec3 aOff; attribute vec4 aP; attribute vec4 aG;
+      uniform float uTime,uWind,uMouseOn; uniform vec3 uMouse;
+      varying float vT; varying float vVar; varying vec3 vW; varying float vD; varying vec3 vView; varying vec3 vN; varying float vAO; varying float vWave; varying vec2 vPP;
+      void main(){
+        float t=position.y; float h=aP.x, w=aP.y, r=aP.w;
+        vec3 b=aOff;
+        vec3 toCam=cameraPosition-b; toCam.y=0.; toCam=normalize(toCam);
+        float ca=cos(aP.z), sa=sin(aP.z);
+        vec3 side=normalize(vec3(toCam.z*ca - toCam.x*sa, 0., -toCam.x*ca - toCam.z*sa));
+        float gust=fbm(b.xz*.07+vec2(uTime*.32,uTime*.11));
+        float wind=(gust-.35)*1.4+sin(uTime*1.6+b.x*.5+b.z*.3+r*6.)*.14;
+        vec2 bend=vec2(.92,.38)*wind*uWind*.55;
+        vec2 dm=b.xz-uMouse.xz; float dd=length(dm); float push=uMouseOn*smoothstep(2.6,0.,dd);
+        bend+=(dm/(dd+1e-3))*push*1.15;
+        bend+=vec2(sa,ca)*.35*(r-.5);
+        float c=t*t;
+        float shape=(1.-pow(t,2.4))*(1.-.25*t);
+        vec3 p=b+side*position.x*w*shape;
+        p.y+=t*h*(1.-.3*min(1.,dot(bend,bend))*c);
+        p.xz+=bend*c*h;
+        vT=t; vVar=fbm(b.xz*.75+vec2(1.7,4.2))*.6+r*.45; vW=p; vAO=aG.w; vWave=gust; vPP=gPatch(b.xz);
+        // soft lawn normal: mostly the (exaggerated) terrain normal, a little blade roundness
+        vec3 bn=normalize(cross(side,vec3(bend.x*c,1.,bend.y*c)));
+        if(dot(bn,toCam)<0.) bn=-bn;
+        vN=normalize(aG.xyz*.9+normalize(bn+side*position.x*1.6)*.1);
+        vec4 mv=viewMatrix*vec4(p,1.); vD=-mv.z; vView=normalize(cameraPosition-p);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader: NOISE + FOG + GSHADE + `
+      uniform vec3 uTrans;
+      varying float vT; varying float vVar; varying vec3 vW; varying float vD; varying vec3 vView; varying vec3 vN; varying float vAO; varying float vWave; varying vec2 vPP;
+      void main(){
+        float farA=smoothstep(4.,18.,vD);
+        vec3 alb=gAlbedoP(mix(vT,.5+.5*vT,farA),vVar,vPP);
+        float lit=gLit(normalize(vN));
+        float far=smoothstep(5.,22.,vD); float root=mix(mix(.28,.95,far),1.,smoothstep(0.,.85,vT));
+        vec3 c=gLight(alb,lit,vAO*root);
+        float back=pow(max(dot(-vView,uSun),0.),2.);
+        c+=uTrans*alb*back*vT*vT*.9*(.35+.65*lit);
+        c*=1.+(vWave-.45)*.22*vT;
+        gl_FragColor=vec4(applyFog(c,vD,vW.y),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const grass = new THREE.Mesh(bgeo, grassMat); grass.frustumCulled = false; scene.add(grass);
+  // ===== GRASS SECTION END =====
+
+  // ===== LIGHT SECTION START (sky agent owns this) =====
+  // ---------- light + env ----------
+  const hemi = new THREE.HemisphereLight(C(P.hemiSky), C(P.hemiGround), 1.1); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(C(P.sunCol), 2.6); sun.position.copy(sunDir).multiplyScalar(30); scene.add(sun);
+  { // env map from a soft gradient of this sky
+    const envScene = new THREE.Scene();
+    const envMat = new THREE.ShaderMaterial({ side: THREE.BackSide,
+      uniforms: { uTop: { value: C(P.top) }, uHor: { value: C(P.hor) }, uG: { value: C(P.gMid) }, uSun: { value: sunDir }, uSunCol: { value: C(P.sunCol) } },
+      vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec3 vD; uniform vec3 uTop,uHor,uG,uSun,uSunCol; void main(){ float e=vD.y; vec3 c=e>0.?mix(uHor,uTop,smoothstep(0.,.6,e)):mix(uHor,mix(uHor,uG,.5),smoothstep(0.,-.4,e));
+        c+=uSunCol*pow(max(dot(vD,uSun),0.),40.)*6.; c+=vec3(1.)*smoothstep(.55,.6,e)*smoothstep(.75,.7,e)*.6; gl_FragColor=vec4(c,1.); }` });
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), envMat));
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.02).texture; pm.dispose();
+    scene.environmentIntensity = 0.9;
+  }
+
+  // ===== LIGHT SECTION END =====
+
+  // ===== OBJECTS SECTION START (grass agent owns this) =====
+  // objects removed: the project cards sit on the grass instead
+  const objs = [];
+
+  // ===== OBJECTS SECTION END =====
+
+  // ---------- motes / fireflies ----------
+  const MN = P.moteN, mp = new Float32Array(MN * 3), mr = new Float32Array(MN);
+  for (let i = 0; i < MN; i++) { const z = 9 - R() * 22, x = (R() * 2 - 1) * (4 + (13 - z) * 0.55); mp[i * 3] = x; mp[i * 3 + 1] = H(x, z) + 0.2 + R() * 2.2; mp[i * 3 + 2] = z; mr[i] = R(); }
+  const mgeo = new THREE.BufferGeometry(); mgeo.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mgeo.setAttribute('aR', new THREE.BufferAttribute(mr, 1));
+  const motes = new THREE.Points(mgeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: timeU, uCol: { value: C(P.motes) }, uGlow: { value: P.moteGlow }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float aR; uniform float uTime,uPR; varying float vA; void main(){ vec3 p=position; p.x+=sin(uTime*.3+aR*20.)*.6; p.y+=sin(uTime*.5+aR*9.)*.35; p.z+=cos(uTime*.25+aR*13.)*.5;
+      vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=(6.+aR*7.)*uPR*(10./-mv.z); vA=.35+.65*(.5+.5*sin(uTime*(1.2+aR*2.)+aR*30.)); }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uGlow; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,0.,d); a*=a; gl_FragColor=vec4(uCol*uGlow,a*vA*.8); }` }));
+  motes.frustumCulled = false; scene.add(motes);
+
+  // ---------- camera path (pitch adapts so the crest sits just under the hero text) ----------
+  const camA = { pos: new THREE.Vector3(0, CAM_Y, CAM_Z), look: new THREE.Vector3() };
+  const camB = { pos: new THREE.Vector3(0, 1.35, 8.5), look: new THREE.Vector3() };
+  let vw = 0, vh = 0;
+  function subBottom() { const el = document.querySelector('#top .sub') || document.getElementById('top'); return el.getBoundingClientRect().bottom + scrollY; }
+  function layoutScene() {
+    const portrait = camera.aspect < 1;
+    camera.fov = portrait ? 44 : camera.aspect < 1.4 ? 34 : 30; camera.updateProjectionMatrix();
+    const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const sb = subBottom() + (portrait ? 14 : 20);
+    const wantPx = vh * (portrait ? 0.07 : 0.12);
+    const cf = Math.min(0.8, Math.max(0.5, (sb + wantPx) / vh));
+    const dC = CAM_Z - CREST_Z, ct = crestTop();
+    const pitch = Math.atan((ct - CAM_Y) / dC) - Math.atan((1 - 2 * cf) * tf);
+    camA.look.set(0, CAM_Y + Math.tan(pitch) * 33, CAM_Z - 33);
+    camB.look.set(0, camB.pos.y + Math.tan(pitch - 0.17) * 33, camB.pos.z - 33);
+    // wordmark: top just under the text, bottom 30% hidden behind the crest
+    const dW = CAM_Z - WORD_Z;
+    const topY = CAM_Y + dW * Math.tan(pitch + Math.atan((1 - 2 * sb / vh) * tf));
+    const sight = CAM_Y + (ct - CAM_Y) * dW / dC;
+    let hgt = Math.max(0.5, (topY - sight) / 0.7);
+    const maxW = 2 * dW * tf * camera.aspect * (portrait ? 0.9 : 0.86);
+    if (hgt * wordAspect > maxW) hgt = maxW / wordAspect;
+    word.scale.set(hgt * wordAspect, hgt, 1);
+    wordBaseY = sight - 0.3 * hgt + hgt / 2;
+    word.position.set(0, wordBaseY, WORD_Z);
+  }
+  function resize() {
+    vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false);
+    camera.aspect = vw / vh; layoutScene();
+  }
+  resize(); addEventListener('resize', () => { resize(); kick(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutScene(); kick(); });
+
+  // ---------- input ----------
+  let mx = 0, my = 0, tmx = 0, tmy = 0, px = -1, py = -1, mouseOn = 0, tMouseOn = 0;
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; px = e.clientX; py = e.clientY; tmx = px / vw * 2 - 1; tmy = py / vh * 2 - 1; tMouseOn = 1; kick(); }, { passive: true });
+  document.addEventListener('pointerleave', () => { tMouseOn = 0; });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function mouseToGround() {
+    if (px < 0) return;
+    ndc.set(px / vw * 2 - 1, -(py / vh * 2 - 1)); ray.setFromCamera(ndc, camera);
+    const o = ray.ray.origin, d = ray.ray.direction; let t = 0.5, prev = o.y - H(o.x, o.z);
+    for (let i = 0; i < 90; i++) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, diff = y - H(x, z); if (diff < 0) { mouseW.set(x, y, z); return; } prev = diff; t += 0.25 + t * 0.03; }
+    mouseW.set(999, 0, 999);
+  }
+
+  // ---------- scroll + intro ----------
+  const sheet = document.getElementById('experience');
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let introT = reduce ? 1 : 0, sScroll = 0; const introStart = performance.now() + 250;
+  const tmpPos = new THREE.Vector3(), tmpLook = new THREE.Vector3(), proj = new THREE.Vector3();
+  let running = false, last = performance.now();
+  function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  addEventListener('scroll', kick, { passive: true });
+
+  function visible() { return !sheet || sheet.getBoundingClientRect().top > 0; }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!reduce) timeU.value += dt;
+    if (introT < 1) introT = Math.max(0, Math.min(1, (now - introStart) / 2600));
+    const ie = ease(introT);
+    const sT = Math.min(1.4, scrollY / vh); sScroll += (sT - sScroll) * (reduce ? 1 : Math.min(1, dt * 7));
+    const se = ease(Math.min(1, sScroll / 1.15));
+    mx += (tmx - mx) * Math.min(1, dt * 3); my += (tmy - my) * Math.min(1, dt * 3);
+    mouseOn += (tMouseOn - mouseOn) * Math.min(1, dt * 4);
+    tmpPos.lerpVectors(camA.pos, camB.pos, se); tmpLook.lerpVectors(camA.look, camB.look, se);
+    tmpPos.y += (1 - ie) * 1.6; tmpPos.z += (1 - ie) * 3.5; tmpLook.y += (1 - ie) * 2.2;
+    if (!coarse && !reduce) { tmpPos.x += mx * 0.55; tmpPos.y -= my * 0.18; }
+    camera.position.copy(tmpPos); camera.lookAt(tmpLook); camera.updateMatrixWorld();
+    skyMat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse); skyMat.uniforms.uCamWorld.value.copy(camera.matrixWorld);
+    word.material.uniforms.uA.value = THREE.MathUtils.smoothstep(introT, 0.25, 0.9);
+    word.position.y = wordBaseY - (1 - ie) * word.scale.y * 0.8;
+    mouseToGround(); grassMat.uniforms.uMouseOn.value = mouseOn;
+    // objects: idle bob, lift + spin when the cursor is near
+    for (const o of objs) {
+      proj.copy(o.base).project(camera);
+      const sx = (proj.x * 0.5 + 0.5) * vw, sy = (-proj.y * 0.5 + 0.5) * vh;
+      const near = px < 0 ? 0 : Math.max(0, 1 - Math.hypot(sx - px, sy - py) / 170);
+      o.hover += (near - o.hover) * Math.min(1, dt * 5);
+      const t = timeU.value + o.ph;
+      o.grp.position.set(o.base.x, o.base.y + Math.sin(t * 1.1) * 0.05 + o.hover * 0.45 + (1 - ie) * -0.6, o.base.z);
+      o.spin += dt * (0.12 + o.hover * 2.4) * (reduce ? 0 : 1);
+      o.mesh.rotation.y = (o.kind === 'coin' ? -0.4 : 0.4) + (o.kind === 'coin' ? Math.sin(o.spin) * 0.6 : o.spin);
+      o.sh.material.opacity = (g === '3' ? 0.6 : 0.42) * (1 - o.hover * 0.5);
+      o.sh.scale.setScalar(1 + o.hover * 0.35);
+    }
+    renderer.render(scene, camera);
+    const moving = !reduce || Math.abs(sT - sScroll) > 0.001;
+    if (visible() && (moving || introT < 1)) requestAnimationFrame(frame); else running = false;
+  }
+  kick();
+  addEventListener('scroll', () => { if (visible()) kick(); }, { passive: true });
+
+  // ---------- cards: gentle 3D tilt toward the cursor ----------
+  if (!coarse && !reduce) {
+    document.querySelectorAll('.wk .cv').forEach((cv) => {
+      let raf = 0;
+      cv.addEventListener('pointermove', (e) => {
+        const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+          cv.style.transform = `perspective(1100px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-6px)`;
+          cv.style.setProperty('--gx', (x + 0.5) * 100 + '%'); cv.style.setProperty('--gy', (y + 0.5) * 100 + '%');
+        });
+      });
+      cv.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); cv.style.transform = ''; });
+    });
+  }
+  body.classList.add('meadow-ready');
+})();
