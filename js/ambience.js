@@ -5,37 +5,81 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // settings (defaults = the original "Distant storm")
-  var DEF = { volume: 0.32, rain: 0.65, hiss: 0.18, drops: 0.3, wind: 0.35, warmth: 0, space: 0, thunder: 1, every: 32, visual: 0.7 };
+  var DEF = { volume: 0.14, rain: 0.18, hiss: 0.6, drops: 0.09, wind: 0.14, warmth: 0.04, space: 0.06, thunder: 0.91, every: 10, visual: 1 };
   var S = {}, k;
   for (k in DEF) S[k] = DEF[k];
-  try { var saved = JSON.parse(localStorage.getItem('meadowStorm') || 'null'); if (saved) for (k in DEF) if (typeof saved[k] === 'number') S[k] = saved[k]; } catch (e) {}
-  function save() { try { localStorage.setItem('meadowStorm', JSON.stringify(S)); } catch (e) {} }
+  try { var saved = JSON.parse(localStorage.getItem('meadowStorm2') || 'null'); if (saved) for (k in DEF) if (typeof saved[k] === 'number') S[k] = saved[k]; } catch (e) {}
+  function save() { try { localStorage.setItem('meadowStorm2', JSON.stringify(S)); } catch (e) {} }
 
   // ---------- rain on screen ----------
-  var cv = document.createElement('canvas'); cv.className = 'meadow-rain'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
-  var ctx = cv.getContext('2d'), W = 0, Hh = 0, dpr = Math.min(devicePixelRatio || 1, 1.5), drops = [];
-  function size() { W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  size(); addEventListener('resize', size);
+  // Far drops fall behind the page. Near drops fall in front of it and land on the tops of the heading words,
+  // the subheading, chips, card edges and section panels: a small splash, then a bead that fades.
+  function mk(cls, z) { var c = document.createElement('canvas'); c.className = cls; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); return c; }
+  var back = mk('meadow-rain'), front = mk('meadow-rain meadow-rain-front');
+  var bx = back.getContext('2d'), fx = front.getContext('2d'), W = 0, Hh = 0, dpr = Math.min(devicePixelRatio || 1, 1.5), drops = [], parts = [], beads = [];
+  function size() { W = innerWidth; Hh = innerHeight; [[back, bx], [front, fx]].forEach(function (p) { p[0].width = W * dpr; p[0].height = Hh * dpr; p[1].setTransform(dpr, 0, 0, dpr, 0, 0); }); dirty = true; }
+  var dirty = true; size(); addEventListener('resize', size); addEventListener('scroll', function () { dirty = true; }, { passive: true });
   var N = W < 700 ? 170 : 360;
-  function seed(d, top) { d.x = Math.random() * (W + 240) - 120; d.y = top ? -Math.random() * Hh * 0.5 : Math.random() * Hh; d.z = Math.random();
-    d.len = 10 + d.z * 22; d.v = 520 + d.z * 620; d.a = 0.05 + d.z * 0.17; d.dark = Math.random() < 0.35; }
+  function seed(d, top) { d.x = Math.random() * (W + 240) - 120; d.y = top ? -Math.random() * Hh * 0.5 : Math.random() * Hh; d.z = Math.random(); d.near = d.z > 0.55;
+    d.len = 10 + d.z * 22; d.v = 520 + d.z * 620; d.a = 0.05 + d.z * 0.17; d.dark = d.near ? Math.random() < 0.7 : Math.random() < 0.35; d.py = d.y; }
   for (var i = 0; i < N; i++) { var dd = {}; seed(dd, false); drops.push(dd); }
-  var last = performance.now(), gustT = 0, flash = 0;
+  // surfaces the rain can land on
+  var SURF = [], wordEls = [];
+  function collectWords() {
+    wordEls = [];
+    document.querySelectorAll('#top h1 .ln, #top .sub, #experience h2, #about p, .ct-title, .wk .cv [style*="--CARDT"]').forEach(function (el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { var re = /\S+/g, m; while ((m = re.exec(n.data))) { var r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); wordEls.push({ r: r, hero: !!el.closest('#top') }); } }
+    });
+  }
+  function surfaces() {
+    SURF = []; var edge = 1e9, wk = document.getElementById('work'); if (wk) edge = wk.getBoundingClientRect().top - 30;  // where the grass begins
+    wordEls.forEach(function (w) { var b = w.r.getBoundingClientRect(); if (b.width < 4 || b.bottom < 0 || b.top > Hh) return; if (w.hero && b.bottom > edge) return;
+      SURF.push({ l: b.left + 2, r: b.right - 2, t: b.top + b.height * 0.3, el: w.r, k: 'w' }); });
+    document.querySelectorAll('.wk .cv, .lift-eyebrow, .wk .cv span[style*="border-radius:999px"], #experience, #about, #contact, .ct-card, .nav-links').forEach(function (el) {
+      var b = el.getBoundingClientRect(); if (b.width < 4 || b.bottom < 0 || b.top > Hh || b.right < 0 || b.left > W) return;
+      if (el.classList.contains('lift-eyebrow') && b.bottom > edge) return;
+      var rad = Math.min(28, b.height / 2); SURF.push({ l: b.left + rad * 0.6, r: b.right - rad * 0.6, t: b.top, el: el, k: 'e' });
+    });
+    dirty = false;
+  }
+  function splash(x, y, s) {
+    var n = 3 + Math.floor(Math.random() * 4);
+    for (var i = 0; i < n && parts.length < 500; i++) parts.push({ x: x, y: y, vx: (Math.random() * 2 - 1) * 90, vy: -(50 + Math.random() * 120), life: 0.28 + Math.random() * 0.2, t: 0, r: 0.7 + Math.random() * 0.8 });
+    parts.push({ ring: 1, x: x, y: y, t: 0, life: 0.28 });
+    if (beads.length < 160 && Math.random() < 0.45) { var ref = s.el.getBoundingClientRect ? s.el.getBoundingClientRect() : null;
+      if (ref) beads.push({ el: s.el, dx: x - ref.left, dy: y - ref.top, t: 0, life: 1.8 + Math.random() * 1.8, r: 1.1 + Math.random() * 1.2, slide: Math.random() < 0.3 ? 6 + Math.random() * 10 : 0 }); }
+  }
+  var last = performance.now(), gustT = 0, flash = 0, frameN = 0;
   function frame(now) {
-    var dt = Math.min(0.05, (now - last) / 1000); last = now; gustT += dt;
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; gustT += dt; frameN++;
+    if (dirty || frameN % 20 === 0) surfaces();
     var wind = 0.06 + S.wind * 0.3 + Math.sin(gustT * 0.35) * 0.05 * (0.3 + S.wind) + Math.sin(gustT * 1.3) * 0.015;
-    ctx.clearRect(0, 0, W, Hh); ctx.lineCap = 'round';
+    bx.clearRect(0, 0, W, Hh); fx.clearRect(0, 0, W, Hh); bx.lineCap = fx.lineCap = 'round';
     var shown = Math.floor(drops.length * S.visual);
     for (var i = 0; i < shown; i++) {
-      var d = drops[i]; d.y += d.v * dt; d.x += d.v * wind * dt;
+      var d = drops[i]; d.py = d.y; d.y += d.v * dt; d.x += d.v * wind * dt;
+      if (d.near) { for (var j = 0; j < SURF.length; j++) { var sf = SURF[j]; if (d.x > sf.l && d.x < sf.r && d.py < sf.t && d.y >= sf.t) { splash(d.x, sf.t, sf); seed(d, true); break; } } }
       if (d.y - d.len > Hh || d.x > W + 140) seed(d, true);
-      ctx.strokeStyle = d.dark ? 'rgba(70,86,108,' + (d.a * 0.7).toFixed(3) + ')' : 'rgba(255,255,255,' + Math.min(0.5, d.a * 1.6).toFixed(3) + ')';
-      ctx.lineWidth = 0.6 + d.z * 0.7; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.len * wind, d.y - d.len); ctx.stroke();
+      var c = d.near ? fx : bx;
+      c.strokeStyle = d.dark ? 'rgba(70,86,108,' + (d.a * (d.near ? 0.55 : 0.7)).toFixed(3) + ')' : 'rgba(255,255,255,' + Math.min(0.5, d.a * 1.6).toFixed(3) + ')';
+      c.lineWidth = 0.6 + d.z * 0.7; c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x - d.len * wind, d.y - d.len); c.stroke();
     }
-    if (flash > 0.001) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; ctx.fillRect(0, 0, W, Hh); flash *= Math.pow(0.02, dt); }
+    // splashes
+    for (i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } var f = 1 - p.t / p.life;
+      if (p.ring) { fx.strokeStyle = 'rgba(90,108,132,' + (0.35 * f).toFixed(3) + ')'; fx.lineWidth = 0.8; fx.beginPath(); fx.ellipse(p.x, p.y, 1 + 7 * (1 - f), 0.6 + 1.6 * (1 - f), 0, 0, 6.283); fx.stroke(); continue; }
+      p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      fx.fillStyle = 'rgba(120,140,165,' + (0.6 * f).toFixed(3) + ')'; fx.beginPath(); fx.arc(p.x, p.y, p.r, 0, 6.283); fx.fill(); }
+    // beads: a tiny drop of water resting where rain landed, some slide down a little, then fade
+    for (i = beads.length - 1; i >= 0; i--) { var bd = beads[i]; bd.t += dt; if (bd.t > bd.life) { beads.splice(i, 1); continue; }
+      var rb = bd.el.getBoundingClientRect(), fb = Math.min(1, bd.t * 6) * (1 - Math.max(0, (bd.t - bd.life * 0.6) / (bd.life * 0.4)));
+      var x = rb.left + bd.dx, y = rb.top + bd.dy + bd.slide * Math.min(1, bd.t / bd.life) - bd.r * 0.6;
+      fx.fillStyle = 'rgba(110,130,158,' + (0.28 * fb).toFixed(3) + ')'; fx.beginPath(); fx.ellipse(x, y, bd.r * 1.15, bd.r, 0, 0, 6.283); fx.fill();
+      fx.fillStyle = 'rgba(255,255,255,' + (0.85 * fb).toFixed(3) + ')'; fx.beginPath(); fx.arc(x - bd.r * 0.35, y - bd.r * 0.35, bd.r * 0.38, 0, 6.283); fx.fill(); }
+    if (flash > 0.001) { bx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; bx.fillRect(0, 0, W, Hh); flash *= Math.pow(0.02, dt); }
     requestAnimationFrame(frame);
   }
-  if (!reduce) requestAnimationFrame(frame);
+  if (!reduce) { var go = function () { collectWords(); requestAnimationFrame(frame); }; if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go(); }
 
   // ---------- sound ----------
   var AC = window.AudioContext || window.webkitAudioContext;

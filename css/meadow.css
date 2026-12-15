@@ -109,6 +109,7 @@ body:not(.meadow) .meadow-grade,.meadow-postermode .meadow-grade{display:none}
 
 /* light rain over the scene, behind the content */
 .meadow-rain{position:fixed;inset:0;width:100vw;height:100vh;z-index:2;pointer-events:none}
+.meadow-rain-front{z-index:55}
 
 /* floating sound control, bottom right */
 .snd{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px}
