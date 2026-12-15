@@ -42,7 +42,7 @@ import * as THREE from 'three';
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   } catch (e) { body.classList.add('meadow-nogl'); canvas.remove(); return; }
   const small = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 700;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.4));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = P.exposure;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -187,7 +187,7 @@ import * as THREE from 'three';
     y += 2.2 * Math.exp(-sq((x + 10.5) / 6.5) - sq((z + 9) / 5.5));
     // overall fall-off into the far valley, gentle micro roll
     y += -2.4 / (1 + Math.exp((z + 44) / 4));
-    y += (fb(x * 0.09 + 3, z * 0.09) - 0.5) * (z > -20 ? 0.2 : 0.12);
+    y += (fb(x * 0.09 + 3, z * 0.09) - 0.5) * (z > -20 ? 0.2 : 0.12) * (z > 9 ? Math.max(0, 1 - (z - 9) / 3) : 1);
     return y;
   }
   const CREST_Z = -12;
@@ -223,8 +223,8 @@ import * as THREE from 'three';
   `;
   const gKey = new THREE.Vector3(sunDir.x * 0.6, Math.max(0.2, sunDir.y) * 1.6 + 0.4, sunDir.z * 0.6).normalize();
   // ---------- ground (the carpet under and beyond the blades, same shading as the grass) ----------
-  const groundGeo = new THREE.PlaneGeometry(260, 150, 260, 170);
-  groundGeo.rotateX(-Math.PI / 2); groundGeo.translate(0, 0, -60);
+  const groundGeo = new THREE.PlaneGeometry(260, 260, 260, 260);
+  groundGeo.rotateX(-Math.PI / 2); groundGeo.translate(0, 0, -5);
   { const pa = groundGeo.attributes.position, gi = new Float32Array(pa.count * 4);
     for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); pa.setY(i, H(x, z)); gInfo(x, z, gi, i * 4); }
     groundGeo.setAttribute('aG', new THREE.BufferAttribute(gi, 4)); groundGeo.computeVertexNormals(); }
@@ -331,7 +331,7 @@ import * as THREE from 'three';
   // ---------- grass ----------
   // Fine, dense blades near the camera (log-distributed in depth, wider + sparser with distance),
   // shaded with the terrain's exaggerated normal + curvature AO so the ridges read, translucent tips.
-  const BLADES = small ? 44000 : 140000;
+  const BLADES = small ? 40000 : 110000;
   const seg = 5, bpos = [], bidx = [];
   for (let i = 0; i <= seg; i++) { const t = i / seg; if (i < seg) { bpos.push(-0.5, t, 0, 0.5, t, 0); } else bpos.push(0, 1, 0); }
   for (let i = 0; i < seg - 1; i++) { const a = i * 2; bidx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -418,6 +418,24 @@ import * as THREE from 'three';
       }`
   });
   const grass = new THREE.Mesh(bgeo, grassMat); grass.frustumCulled = false; scene.add(grass);
+  // carpet: level lawn that keeps scrolling up with the page; blades wrap around the camera
+  const CARPET = small ? 26000 : 60000, CZ0 = 8.2, CL = 15;
+  const cgeo = new THREE.InstancedBufferGeometry();
+  cgeo.setAttribute('position', bgeo.attributes.position); cgeo.setIndex(bgeo.index);
+  { const co = new Float32Array(CARPET * 3), cp = new Float32Array(CARPET * 4), cg = new Float32Array(CARPET * 4);
+    for (let i = 0; i < CARPET; i++) {
+      const z = R() * CL, x = (R() * 2 - 1) * 11;
+      co[i * 3] = x; co[i * 3 + 1] = 0.08; co[i * 3 + 2] = z;
+      cg[i * 4] = 0; cg[i * 4 + 1] = 1; cg[i * 4 + 2] = 0.12; cg[i * 4 + 3] = 0.95 + 0.1 * R();
+      const tall = 0.72 + 0.6 * fb(x * 0.45 + 11, z * 0.45 + 3);
+      cp[i * 4] = (0.13 + R() * 0.15) * tall; cp[i * 4 + 1] = (0.0055 + R() * 0.0055) * 1.5; cp[i * 4 + 2] = (R() * 2 - 1) * 1.2; cp[i * 4 + 3] = R(); }
+    cgeo.setAttribute('aOff', new THREE.InstancedBufferAttribute(co, 3)); cgeo.setAttribute('aP', new THREE.InstancedBufferAttribute(cp, 4)); cgeo.setAttribute('aG', new THREE.InstancedBufferAttribute(cg, 4)); }
+  cgeo.instanceCount = CARPET;
+  const carpetMat = grassMat.clone();
+  carpetMat.uniforms = { ...grassMat.uniforms, uCamZ: { value: 13 } };
+  carpetMat.vertexShader = grassMat.vertexShader.replace('uniform float uTime,uWind,uMouseOn;', 'uniform float uTime,uWind,uMouseOn,uCamZ;')
+    .replace('vec3 b=aOff;', 'vec3 b=aOff; float zs=uCamZ-14.; b.z=zs+mod(aOff.z-zs,' + CL.toFixed(1) + '); if(b.z<' + CZ0.toFixed(1) + '){ gl_Position=vec4(2.,2.,2.,1.); return; }');
+  const carpet = new THREE.Mesh(cgeo, carpetMat); carpet.frustumCulled = false; scene.add(carpet);
   // ===== GRASS SECTION END =====
 
   // ===== LIGHT SECTION START (sky agent owns this) =====
@@ -457,8 +475,9 @@ import * as THREE from 'three';
 
   // ---------- camera path (pitch adapts so the crest sits just under the hero text) ----------
   const camA = { pos: new THREE.Vector3(0, CAM_Y, CAM_Z), look: new THREE.Vector3() };
-  const camB = { pos: new THREE.Vector3(0, 1.35, 8.5), look: new THREE.Vector3() };
+  let S1 = 800, ppu = 120;
   let vw = 0, vh = 0;
+  const ndcTmp = new THREE.Vector2(), ray = new THREE.Raycaster();
   function subBottom() { const el = document.querySelector('#top .sub') || document.getElementById('top'); return el.getBoundingClientRect().bottom + scrollY; }
   function layoutScene() {
     const portrait = camera.aspect < 1;
@@ -470,7 +489,12 @@ import * as THREE from 'three';
     const dC = CAM_Z - CREST_Z, ct = crestTop();
     const pitch = Math.atan((ct - CAM_Y) / dC) - Math.atan((1 - 2 * cf) * tf);
     camA.look.set(0, CAM_Y + Math.tan(pitch) * 33, CAM_Z - 33);
-    camB.look.set(0, camB.pos.y + Math.tan(pitch - 0.17) * 33, camB.pos.z - 33);
+    // pixels the lawn moves per unit the camera travels back, measured at the fully shifted view
+    S1 = vh * 0.95;
+    camera.position.copy(camA.pos); camera.lookAt(camA.look); camera.setViewOffset(vw, vh, 0, S1, vw, vh); camera.updateMatrixWorld();
+    const pt = new THREE.Vector3(); { ndcTmp.set(0, -0.2); ray.setFromCamera(ndcTmp, camera); const o = ray.ray.origin, d = ray.ray.direction; const t = (o.y - 0.08) / -d.y; pt.copy(o).addScaledVector(d, Math.max(0.5, t)); }
+    const a = pt.clone().project(camera).y; camera.position.z += 1; camera.updateMatrixWorld(); const b2 = pt.clone().project(camera).y;
+    ppu = Math.max(20, Math.abs(a - b2) * vh / 2); camera.clearViewOffset();
     // wordmark: top just under the text, bottom 30% hidden behind the crest
     const dW = CAM_Z - WORD_Z;
     const topY = CAM_Y + dW * Math.tan(pitch + Math.atan((1 - 2 * sb / vh) * tf));
@@ -493,7 +517,7 @@ import * as THREE from 'three';
   let mx = 0, my = 0, tmx = 0, tmy = 0, px = -1, py = -1, mouseOn = 0, tMouseOn = 0;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; px = e.clientX; py = e.clientY; tmx = px / vw * 2 - 1; tmy = py / vh * 2 - 1; tMouseOn = 1; kick(); }, { passive: true });
   document.addEventListener('pointerleave', () => { tMouseOn = 0; });
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const ndc = new THREE.Vector2();
   function mouseToGround() {
     if (px < 0) return;
     ndc.set(px / vw * 2 - 1, -(py / vh * 2 - 1)); ray.setFromCamera(ndc, camera);
@@ -511,22 +535,26 @@ import * as THREE from 'three';
   function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
   addEventListener('scroll', kick, { passive: true });
 
-  function visible() { return !sheet || sheet.getBoundingClientRect().top > 0; }
+  let lastScroll = 0;
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!reduce) timeU.value += dt;
     if (introT < 1) introT = Math.max(0, Math.min(1, (now - introStart) / 2600));
     const ie = ease(introT);
-    const sT = Math.min(1.4, scrollY / vh); sScroll += (sT - sScroll) * (reduce ? 1 : Math.min(1, dt * 7));
-    const se = ease(Math.min(1, sScroll / 1.15));
+    const sy = Math.max(0, scrollY), shift = Math.min(sy, S1), travel = Math.max(0, sy - S1) / ppu;
     mx += (tmx - mx) * Math.min(1, dt * 3); my += (tmy - my) * Math.min(1, dt * 3);
     mouseOn += (tMouseOn - mouseOn) * Math.min(1, dt * 4);
-    tmpPos.lerpVectors(camA.pos, camB.pos, se); tmpLook.lerpVectors(camA.look, camB.look, se);
+    tmpPos.copy(camA.pos); tmpLook.copy(camA.look); tmpPos.z += travel; tmpLook.z += travel;
     tmpPos.y += (1 - ie) * 1.6; tmpPos.z += (1 - ie) * 3.5; tmpLook.y += (1 - ie) * 2.2;
     if (!coarse && !reduce) { tmpPos.x += mx * 0.55; tmpPos.y -= my * 0.18; }
     camera.position.copy(tmpPos); camera.lookAt(tmpLook); camera.updateMatrixWorld();
+    // the sky stays put (unshifted rays); the land is drawn with a lens shift equal to the scroll
+    camera.clearViewOffset();
     skyMat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse); skyMat.uniforms.uCamWorld.value.copy(camera.matrixWorld);
+    camera.setViewOffset(vw, vh, 0, shift, vw, vh);
+    carpetMat.uniforms.uCamZ.value = camera.position.z;
+    proj.set(0, 0.3, CZ0).project(camera); grass.visible = proj.y < 1.15; carpet.visible = proj.y > -1.05;
     word.material.uniforms.uA.value = THREE.MathUtils.smoothstep(introT, 0.25, 0.9);
     word.position.y = wordBaseY - (1 - ie) * word.scale.y * 0.8;
     mouseToGround(); grassMat.uniforms.uMouseOn.value = mouseOn;
@@ -544,11 +572,11 @@ import * as THREE from 'three';
       o.sh.scale.setScalar(1 + o.hover * 0.35);
     }
     renderer.render(scene, camera);
-    const moving = !reduce || Math.abs(sT - sScroll) > 0.001;
-    if (visible() && (moving || introT < 1)) requestAnimationFrame(frame); else running = false;
+    lastScroll = scrollY;
+    if (!reduce || introT < 1) requestAnimationFrame(frame); else running = false;
   }
   kick();
-  addEventListener('scroll', () => { if (visible()) kick(); }, { passive: true });
+
 
   // ---------- cards: gentle 3D tilt toward the cursor ----------
   if (!coarse && !reduce) {

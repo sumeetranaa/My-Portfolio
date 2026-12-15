@@ -17,27 +17,18 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow #top .sub{color:#2B3346!important}
 .meadow .lift-eyebrow{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.85)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
-/* selected work on the grass */
+/* selected work on the grass: cards keep their live sizes and spacing */
 .meadow #work>.mono{color:#fff!important;text-shadow:0 1px 12px rgba(10,40,10,.45)}
 .meadow .wknav button{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.meadow .wk .cv{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);padding:10px;
-  -webkit-backdrop-filter:saturate(170%) blur(22px);backdrop-filter:saturate(170%) blur(22px);
-  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 60px -20px rgba(12,40,8,.45),0 8px 20px -10px rgba(12,40,8,.3);
-  transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s;transform-style:preserve-3d;will-change:transform;position:relative}
-.meadow .wk .cv::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.55),transparent 60%);mix-blend-mode:soft-light}
-.meadow .wk .cv:hover::after{opacity:1}
-.meadow .wk .cv:hover{box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 46px 80px -24px rgba(12,40,8,.5),0 10px 24px -12px rgba(12,40,8,.3)}
-.meadow .wk .project-thumbnail{border-radius:20px;background:#F3F5F9!important}
-.meadow .wk .cv span[style*="border-radius:999px"]{background:rgba(238,242,255,.85)!important}
-.meadow .wk{padding-bottom:22vh!important}
+.meadow .wk .cv{box-shadow:0 30px 60px -22px rgba(12,40,8,.5),0 8px 20px -10px rgba(12,40,8,.3);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s;will-change:transform}
+.meadow .wk .cv:hover{box-shadow:0 46px 80px -24px rgba(12,40,8,.55),0 10px 24px -12px rgba(12,40,8,.3)}
 
-/* the rest of the page rises over the meadow as a sheet */
-.meadow #experience{background:#fff;border-radius:36px 36px 0 0;padding-top:88px!important;position:relative;box-shadow:0 -30px 60px -30px rgba(0,0,0,.25)}
-.meadow #about,.meadow #contact,.meadow .page>footer{background:#fff}
-.meadow #contact{margin-top:0;margin-bottom:0;border-radius:32px;box-shadow:0 0 0 var(--CM) #fff}
-.meadow .page>footer{max-width:1440px;margin:0 auto;box-sizing:border-box}
-.meadow .page::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40vh;background:#fff;z-index:-1}
+/* everything below rides on the grass: each section is a frosted panel so text stays readable */
+.meadow #experience,.meadow #about{background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(150%) blur(18px);backdrop-filter:saturate(150%) blur(18px);
+  border-radius:32px;border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 70px -30px rgba(12,40,8,.45);
+  width:calc(100% - 2*var(--CM));padding-top:var(--TLM)!important;margin-bottom:var(--CM)}
+.meadow #contact{box-shadow:0 30px 70px -30px rgba(12,40,8,.5)}
+.meadow .page>footer{color:#fff!important;text-shadow:0 1px 10px rgba(10,40,10,.5);max-width:1440px;margin:0 auto;box-sizing:border-box}
 
 /* golden hour */
 .meadow-g2 #top .sub{color:#3A3040!important}
@@ -50,10 +41,6 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow-g3 .topnav .brand-exp{color:rgba(255,255,255,.7)}
 .meadow-g3 .topnav .bt{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)!important}
 .meadow-g3 .lift-eyebrow{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)!important;color:#fff}
-.meadow-g3 .wk .cv{background:rgba(255,255,255,.78)}
 
-@media (max-width:899px){
-  .meadow .wk .cv{padding:8px}
-  .meadow #experience{border-radius:28px 28px 0 0;padding-top:56px!important}
-}
-@media (prefers-reduced-transparency:reduce){.meadow .wk .cv{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (max-width:899px){.meadow #experience,.meadow #about{border-radius:24px}}
+@media (prefers-reduced-transparency:reduce){.meadow #experience,.meadow #about{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
