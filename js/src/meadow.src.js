@@ -29,6 +29,26 @@ import * as THREE from 'three';
       gBase: '#C9D5F0', gMid: '#E8EEFB', gTip: '#FFFFFF', ground: '#E4EBFA', trans: '#FFFFFF', word: '#FFFFFF', wordA: 1,
       hemiSky: '#E6EDFF', hemiGround: '#C9D5F0', skyCloudScale: 12, skyCloudHeight: 0.18, skyCloudSide: 1, exposure: 1.0, motes: '#2F5BFF', moteN: 60, moteGlow: 0.6
     },
+    5: { // summer, vivid: deep blue sky, high sun, one big smooth hill (Bliss-like)
+      top: '#2E6CDB', mid: '#6CA6EE', hor: '#CFE3F8', sun: [-0.35, 0.78, -0.15], sunCol: '#FFF5DE', glow: '#FFFFFF', glowAmt: 0.2,
+      cloud: '#FFFFFF', cloudShade: '#9FB6DA', fog: '#C6DCF4', hills: ['#86AADB', '#6794CF', '#4F8A7A'],
+      gBase: '#16410F', gMid: '#3A8A1C', gTip: '#B4E25A', ground: '#285A15', trans: '#E8FF9A', hemiSky: '#CDE2FF', hemiGround: '#2F5A1E',
+      skyCloudScale: 13, skyCloudHeight: 0.17, skyCloudSide: 1, terrain: 2, gH: 0.9, cover: 0.5, word: '#FFFFFF', wordA: 1, exposure: 1.0, motes: '#FFFFFF', moteN: 70, moteGlow: 0.5 },
+    6: { // morning light: low sun from the left, warm horizon, dewy bright tips, longer grass
+      top: '#5D93E6', mid: '#A9CBF2', hor: '#F3E7D6', sun: [-0.8, 0.3, -0.05], sunCol: '#FFE7BE', glow: '#FFE6C0', glowAmt: 0.45,
+      cloud: '#FFF8EE', cloudShade: '#B4B9CF', fog: '#E6E2DA', hills: ['#AAB9D2', '#94A8C3', '#7E9A86'],
+      gBase: '#1E3D14', gMid: '#4B8A2A', gTip: '#D6E88C', ground: '#2F5420', trans: '#F8FFB4', hemiSky: '#D9E4F6', hemiGround: '#3A5524',
+      skyCloudScale: 12, skyCloudHeight: 0.18, skyCloudSide: 1, terrain: 1, gH: 1.2, cover: 0.5, word: '#FFFFFF', wordA: 1, exposure: 1.0, motes: '#FFFFFF', moteN: 70, moteGlow: 0.5 },
+    7: { // soft overcast, photographic: diffuse light, muted greens, fuller clouds, tall wild grass, dramatic ridges
+      top: '#8FA9C6', mid: '#B4C5D8', hor: '#DCE3EA', sun: [-0.1, 0.92, -0.3], sunCol: '#EEF2F5', glow: '#FFFFFF', glowAmt: 0.08,
+      cloud: '#F4F6F9', cloudShade: '#A9B4C2', fog: '#D3DBE3', hills: ['#9DACBD', '#8B9DB0', '#6D8576'],
+      gBase: '#1F3A1C', gMid: '#4C7040', gTip: '#9FBA7C', ground: '#2E4A26', trans: '#D9E8C0', hemiSky: '#D6DEE8', hemiGround: '#33452C',
+      skyCloudScale: 10, skyCloudHeight: 0.3, skyCloudSide: 0.6, terrain: 3, gH: 1.35, cover: 0.5, word: '#FFFFFF', wordA: 1, exposure: 1.0, motes: '#FFFFFF', moteN: 70, moteGlow: 0.5 },
+    8: { // late afternoon: sun from the right, warm light raking across the ridges
+      top: '#5A8CD9', mid: '#A6C3EA', hor: '#F5DCBC', sun: [0.75, 0.32, -0.45], sunCol: '#FFD9A2', glow: '#FFD49A', glowAmt: 0.55,
+      cloud: '#FFF1DE', cloudShade: '#B5AFC2', fog: '#E9D8C4', hills: ['#B2B5CA', '#9EA7BD', '#808F6E'],
+      gBase: '#26401A', gMid: '#5C8A2A', gTip: '#E3D87A', ground: '#34502A', trans: '#FFDC8A', hemiSky: '#E6E4F0', hemiGround: '#4A5226',
+      skyCloudScale: 12, skyCloudHeight: 0.18, skyCloudSide: 1, terrain: 2, gH: 1.05, cover: 0.5, word: '#FFFFFF', wordA: 1, exposure: 1.0, motes: '#FFFFFF', moteN: 70, moteGlow: 0.5 },
     3: { // dusk
       top: '#141B45', mid: '#43417F', hor: '#EE9F84', sun: [0.25, 0.05, -0.97], sunCol: '#FF9F7A', glow: '#FF9C7C', glowAmt: 0.75,
       cloud: '#B590B4', cloudShade: '#3A3670', cover: 0.44, fog: '#6E5C8E', hills: ['#4A4479', '#3C3B66', '#24314A'],
@@ -187,7 +207,24 @@ import * as THREE from 'three';
   const sq = (v) => v * v;
   // one ridge: a soft, asymmetric gaussian band whose centre line and height wander along x
   function ridge(x, z, zc, amp, wf, wb) { const dz = z - zc; return amp * Math.exp(-sq(dz / (dz > 0 ? wf : wb))); }
+  const TERR = P.terrain || 1;
   function H(x, z) {
+    if (TERR === 2) return Hbliss(x, z);
+    if (TERR === 3) { const b = Hbase(x, z); return z < 9 ? (b - 0.08) * 1.4 + 0.08 : b; }
+    return Hbase(x, z);
+  }
+  function Hbliss(x, z) {
+    let y = 0.08;
+    y += 1.95 * Math.exp(-sq((z + 12) / 8.5)) * (0.86 + 0.22 * Math.sin(x * 0.05 + 0.6));
+    y += 2.2 * Math.exp(-sq((x + 8) / 11) - sq((z + 7) / 7));   // big hill rising on the left
+    y += 0.9 * Math.exp(-sq((x - 9) / 9) - sq((z + 4) / 5));
+    y += 0.45 * Math.exp(-sq((z - 4) / 3.2)) * (0.8 + 0.3 * Math.sin(x * 0.17 + 1.2));
+    y += 2.3 * Math.exp(-sq((z + 34 + 3 * Math.sin(x * 0.06)) / 8));
+    y += -2.4 / (1 + Math.exp((z + 46) / 4));
+    y += (fb(x * 0.08 + 3, z * 0.08) - 0.5) * 0.12 * (z > 9 ? Math.max(0, 1 - (z - 9) / 3) : 1);
+    return y;
+  }
+  function Hbase(x, z) {
     let y = 0.08;
     // R1: foreground ridge (its camera-facing slope is the stage under the cards)
     y += ridge(x, z, 4.2 + 1.3 * Math.sin(x * 0.21 + 1.3), 0.66 + 0.2 * Math.sin(x * 0.29 + 0.4), 2.3, 2.5);
@@ -424,7 +461,7 @@ import * as THREE from 'three';
       gInfo(x, z, gin, i * 4);
       const tall = 0.72 + 0.6 * fb(x * 0.45 + 11, z * 0.45 + 3); // taller / shorter clumps
       const sc = 1.05 - 0.55 * THREE.MathUtils.smoothstep(d, 3, 17) + 0.004 * d;
-      prm[i * 4] = (0.12 + R() * 0.14) * tall * sc;                 // height
+      prm[i * 4] = (0.12 + R() * 0.14) * tall * sc * (P.gH || 1);                 // height
       prm[i * 4 + 1] = (0.0055 + R() * 0.0055) * (1 + d * 0.1);      // width (wider far away for coverage)
       prm[i * 4 + 2] = (R() * 2 - 1) * 1.2;                          // facing jitter
       prm[i * 4 + 3] = R();
@@ -499,7 +536,7 @@ import * as THREE from 'three';
       co[i * 3] = x; co[i * 3 + 1] = 0.08; co[i * 3 + 2] = z;
       cg[i * 4] = 0; cg[i * 4 + 1] = 1; cg[i * 4 + 2] = 0.12; cg[i * 4 + 3] = 0.95 + 0.1 * R();
       const tall = 0.72 + 0.6 * fb(x * 0.45 + 11, z * 0.45 + 3);
-      cp[i * 4] = (0.13 + R() * 0.15) * tall; cp[i * 4 + 1] = (0.0055 + R() * 0.0055) * 1.5; cp[i * 4 + 2] = (R() * 2 - 1) * 1.2; cp[i * 4 + 3] = R(); }
+      cp[i * 4] = (0.13 + R() * 0.15) * tall * (P.gH || 1); cp[i * 4 + 1] = (0.0055 + R() * 0.0055) * 1.5; cp[i * 4 + 2] = (R() * 2 - 1) * 1.2; cp[i * 4 + 3] = R(); }
     cgeo.setAttribute('aOff', new THREE.InstancedBufferAttribute(co, 3)); cgeo.setAttribute('aP', new THREE.InstancedBufferAttribute(cp, 4)); cgeo.setAttribute('aG', new THREE.InstancedBufferAttribute(cg, 4)); }
   cgeo.instanceCount = CARPET;
   const carpetMat = grassMat.clone();
@@ -646,7 +683,7 @@ import * as THREE from 'three';
     }
     renderer.render(scene, camera);
     if (!shown) { shown = true; requestAnimationFrame(() => body.classList.add('meadow-live')); }
-    lastScroll = scrollY; body.classList.toggle('meadow-scrolled', scrollY > vh * 0.25);
+    lastScroll = scrollY; body.classList.toggle('meadow-scrolled', scrollY > vh * 0.25); body.classList.toggle('meadow-solid', scrollY > vh * 0.42);
     if (!reduce || introT < 1) requestAnimationFrame(frame); else running = false;
   }
   kick();

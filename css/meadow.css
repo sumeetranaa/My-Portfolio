@@ -86,3 +86,23 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow .pl{border-color:#0B0D12;color:#0B0D12}
 .meadow .xr:hover .pl{border-color:#0B0D12}
 .meadow .pl.o{background:#0B0D12;color:#fff;border-color:#0B0D12}
+
+/* menu: quiet plain text over the sky; becomes the frosted pill once the grass reaches the top */
+.meadow .nav-links{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  transition:background .35s,border-color .35s,box-shadow .35s,-webkit-backdrop-filter .35s,backdrop-filter .35s}
+.meadow .nav-links a{color:#2B3346;transition:background .35s,color .35s,padding .35s}
+.meadow .nav-links a.bt{background:transparent!important;color:#0B0D12!important;font-weight:600}
+.meadow-solid .nav-links{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.75);box-shadow:0 6px 20px -10px rgba(12,40,8,.35);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px)}
+.meadow-solid .nav-links a{color:#0B0D12}
+.meadow-solid .nav-links a.bt{background:#2F5BFF!important;color:#fff!important;font-weight:500}
+.meadow-solid .nav-links a.bt:hover{background:#1F48E6!important}
+
+/* photographic finish over the scene (under the content): soft vignette and fine grain */
+.meadow-grade{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(130% 95% at 50% 38%,transparent 58%,rgba(10,24,40,.16) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;opacity:.55}
+body:not(.meadow) .meadow-grade,.meadow-postermode .meadow-grade{display:none}
+.meadow-nopost .meadow-poster{background-image:none!important}
+.meadow .topnav .brand-exp{color:#3C4150}
