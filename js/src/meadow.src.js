@@ -56,7 +56,20 @@ function meadowInit() {
       hemiSky: '#6C64B0', hemiGround: '#14201C', exposure: 1.0, motes: '#FFE58A', moteN: 220, moteGlow: 1.6
     }
   };
-  const P = PRESETS[g] || PRESETS[1];
+  const P = Object.assign({}, PRESETS[g] || PRESETS[1]);
+  // weather moods for the rain look (?w=1..5): how dark it is, the sky's texture and the light on the grass
+  const WEATHER = {
+    2: { top: '#7FA2CF', mid: '#AFC6E0', hor: '#E6EBF0', sun: [-0.35, 0.55, -0.5], sunCol: '#FFF3DD', glow: '#FFF6E8', glowAmt: 0.35, cloud: '#FFFFFF', cloudShade: '#9DADC2',
+      deck: 0.32, deckCol: '#F1F4F8', deckShade: '#AAB8CA', gBase: '#1E3A1B', gMid: '#55803F', gTip: '#C2D88A', ground: '#2E4A26', hemiSky: '#DCE5EE', fog: '#DCE4EC', skyCloudHeight: 0.26, exposure: 1.02 },
+    3: { top: '#7C8C9E', mid: '#98A6B5', hor: '#C3CCD5', sun: [0, 0.9, -0.3], sunCol: '#C9D1D8', glowAmt: 0.02, cloud: '#D9DFE6', cloudShade: '#7E8B9A',
+      deck: 0.85, deckCol: '#BAC4CF', deckShade: '#7D8A99', gBase: '#1A3119', gMid: '#3F5E36', gTip: '#7F9A68', ground: '#283F22', hemiSky: '#B5C0CB', fog: '#B9C3CD', skyCloudHeight: 0.32, exposure: 0.95 },
+    4: { top: '#3A4656', mid: '#556274', hor: '#8C97A3', sun: [0.2, 0.85, -0.4], sunCol: '#9AA6B2', glowAmt: 0, cloud: '#9BA6B3', cloudShade: '#3E4957',
+      deck: 1, deckCol: '#6D7887', deckShade: '#2F3A47', gBase: '#0F2010', gMid: '#2B4528', gTip: '#5D7550', ground: '#1A2A17', hemiSky: '#7D8896', fog: '#7E8995', skyCloudHeight: 0.36, exposure: 0.9 },
+    5: { top: '#A9B5C1', mid: '#C3CCD5', hor: '#DDE2E7', sun: [-0.2, 0.8, -0.4], sunCol: '#E2E7EC', glowAmt: 0.05, cloud: '#EEF1F4', cloudShade: '#B3BDC8',
+      deck: 0.6, deckCol: '#D9DFE5', deckShade: '#B0BBC6', gBase: '#22381F', gMid: '#58775A', gTip: '#A5B897', ground: '#33502E', hemiSky: '#D2D9E0', fog: '#D6DCE2', fogNear: 4, fogFar: 55, skyCloudHeight: 0.22 }
+  };
+  const wq = (location.search.match(/[?&]w=(\d)/) || [])[1];
+  if (g === '7' && WEATHER[wq]) { Object.assign(P, WEATHER[wq]); document.body.classList.add('meadow-w' + wq); }
   const C = (h) => new THREE.Color(h);
 
   // ---------- renderer ----------
@@ -96,7 +109,7 @@ function meadowInit() {
     uniform vec3 uFog; uniform float uFogNear; uniform float uFogFar;
     vec3 applyFog(vec3 c, float d, float y){ float f=smoothstep(uFogNear,uFogFar,d); f=pow(f,1.25); f*=mix(1.,.75,clamp(y/8.,0.,1.)); return mix(c,uFog,clamp(f,0.,1.)); }
   `;
-  const fogU = { uFog: { value: C(P.fog) }, uFogNear: { value: 18 }, uFogFar: { value: 150 } };
+  const fogU = { uFog: { value: C(P.fog) }, uFogNear: { value: P.fogNear || 18 }, uFogFar: { value: P.fogFar || 150 } };
   const timeU = { value: 0 };
 
   // ===== SKY SECTION START (sky agent owns this) =====
@@ -112,13 +125,13 @@ function meadowInit() {
       uSun: { value: sunDir }, uSunCol: { value: C(P.sunCol) }, uGlow: { value: C(P.glow) }, uGlowAmt: { value: P.glowAmt },
       uCloud: { value: C(P.cloud) }, uCloudShade: { value: C(P.cloudShade) }, uCover: { value: P.cover }, uStars: { value: g === '3' ? 1 : 0 },
       uCScale: { value: P.skyCloudScale || 9 }, uCHeight: { value: P.skyCloudHeight || 0.15 }, uCSide: { value: P.skyCloudSide == null ? 1 : P.skyCloudSide },
-      uAspect: { value: 1 }
+      uAspect: { value: 1 }, uDeck: { value: P.deck || 0 }, uDeckCol: { value: C(P.deckCol || '#FFFFFF') }, uDeckShade: { value: C(P.deckShade || '#AAAAAA') }
     },
     vertexShader: `varying vec2 vNdc; void main(){ vNdc=position.xy; gl_Position=vec4(position.xy,.9999,1.); }`,
     fragmentShader: NOISE + `
       varying vec2 vNdc; uniform float uTime; uniform mat4 uInvProj; uniform mat4 uCamWorld;
       uniform vec3 uTop,uMid,uHor,uSun,uSunCol,uGlow,uCloud,uCloudShade; uniform float uGlowAmt,uCover,uStars;
-      uniform float uCScale,uCHeight,uCSide,uAspect;
+      uniform float uCScale,uCHeight,uCSide,uAspect,uDeck; uniform vec3 uDeckCol,uDeckShade;
       // envelope height of the cloud bank at this azimuth / screen x
       float env(float az, float sx){
         float pr=smoothstep(1.2,.5,uAspect);                            // portrait: lower, broader banks
@@ -153,6 +166,16 @@ function meadowInit() {
           vec2 hp=dir.xz/(e+.12)*1.1+vec2(uTime*.004,0.);
           float hv=fbm(hp*vec2(.6,1.6));
           col=mix(col,mix(uMid,vec3(1.),.55),smoothstep(.5,.85,hv)*.22*smoothstep(.05,.2,e));
+        }
+        // overcast deck: a textured layer of low cloud across the sky (thin and broken up to a full grey ceiling)
+        if(uDeck>0. && e>-.02){
+          vec2 dp=dir.xz/(max(e,0.)+.06)*.9+vec2(uTime*.012,uTime*.004);
+          vec2 ww=vec2(fbm(dp*.35+3.),fbm(dp*.35+9.));
+          float n=fbm(dp*.6+ww*1.4);
+          float cov=smoothstep(.62-uDeck*.55,.82-uDeck*.45,n+.2*uDeck);
+          vec3 dc=mix(uDeckShade,uDeckCol,smoothstep(.35,.85,fbm(dp*1.4+ww*.8)));
+          dc=mix(dc,uHor,.45*(1.-smoothstep(0.,.12,e)));
+          col=mix(col,dc,cov*clamp(.35+uDeck,0.,1.));
         }
         float H=env(az,vNdc.x);
         if(e>-.02 && e<H*1.45+.01){

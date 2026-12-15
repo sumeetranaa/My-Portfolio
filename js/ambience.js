@@ -7,6 +7,9 @@
   // settings (defaults = the original "Distant storm")
   var DEF = { volume: 0.14, rain: 0.18, hiss: 0.6, drops: 0.09, wind: 0.14, warmth: 0.04, space: 0.06, thunder: 0.91, every: 10, visual: 1 };
   var S = DEF; // locked to the chosen settings
+  var wq = (location.search.match(/[?&]w=(\d)/) || [])[1];
+  var WX = { 2: { visual: 0.6, flash: 0.6 }, 3: { visual: 1, flash: 0.8 }, 4: { visual: 1, flash: 2.2, dense: 1.5 }, 5: { visual: 0.55, flash: 0.4 } }[wq] || { visual: 1, flash: 1 };
+  S = Object.assign({}, S, { visual: WX.visual });
   // how rain meets the page: splash | ripple | trickle | mist | glass  (?fx=...)
   var FX = (location.search.match(/[?&]fx=(\w+)/) || [])[1] || 'splash';
   var runners = [], panes = [], mx = -999, my = -999, paneT = 0;
@@ -20,7 +23,7 @@
   var bx = back.getContext('2d'), fx = front.getContext('2d'), W = 0, Hh = 0, dpr = Math.min(devicePixelRatio || 1, 1.5), drops = [], parts = [], beads = [];
   function size() { W = innerWidth; Hh = innerHeight; [[back, bx], [front, fx]].forEach(function (p) { p[0].width = W * dpr; p[0].height = Hh * dpr; p[1].setTransform(dpr, 0, 0, dpr, 0, 0); }); dirty = true; }
   var dirty = true; size(); addEventListener('resize', size); addEventListener('scroll', function () { dirty = true; }, { passive: true });
-  var N = W < 700 ? 170 : 360;
+  var N = Math.round((W < 700 ? 170 : 360) * (WX.dense || 1));
   function seed(d, top) { d.x = Math.random() * (W + 240) - 120; d.y = top ? -Math.random() * Hh * 0.5 : Math.random() * Hh; d.z = Math.random(); d.near = d.z > 0.55; d.hit = d.near && Math.random() < 0.3;
     d.len = 10 + d.z * 22; d.v = 520 + d.z * 620; d.a = 0.05 + d.z * 0.17; d.dark = d.near ? Math.random() < 0.7 : Math.random() < 0.35; d.py = d.y; }
   for (var i = 0; i < N; i++) { var dd = {}; seed(dd, false); drops.push(dd); }
@@ -120,7 +123,7 @@
       fx.fillStyle = 'rgba(255,255,255,' + (0.85 * fb).toFixed(3) + ')'; fx.beginPath(); fx.arc(x - bd.r * 0.35, y - bd.r * 0.35, bd.r * 0.38, 0, 6.283); fx.fill(); }
     if (FX === 'trickle') drawRunners(dt);
     if (FX === 'glass') drawPane(dt);
-    if (flash > 0.001) { bx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; bx.fillRect(0, 0, W, Hh); flash *= Math.pow(0.02, dt); }
+    if (flash > 0.001) { bx.fillStyle = 'rgba(255,255,255,' + Math.min(0.4, flash * 0.18 * WX.flash).toFixed(3) + ')'; bx.fillRect(0, 0, W, Hh); flash *= Math.pow(0.02, dt); }
     requestAnimationFrame(frame);
   }
   if (!reduce) { var go = function () { collectWords(); requestAnimationFrame(frame); }; if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go(); }
@@ -162,7 +165,7 @@
     if (!ac || !on) return; var s = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
     s.buffer = brown; lp.type = 'lowpass'; lp.frequency.value = 140; s.connect(lp); lp.connect(g); g.connect(mix);
     var peak = Math.max(0.0001, 0.9 * S.thunder); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 6.5);
-    s.start(t); s.stop(t + 6.6); if (!reduce && S.thunder > 0.05) flash = Math.min(1, 0.4 + S.thunder * 0.4);
+    s.start(t); s.stop(t + 6.6); if (!reduce && S.thunder > 0.05) flash = Math.min(1, (0.4 + S.thunder * 0.4) * WX.flash);
   }
   function scheduleThunder(first) { clearTimeout(thunderTimer); if (!on || S.thunder <= 0.01) return;
     thunderTimer = setTimeout(function () { thunderNow(); scheduleThunder(); }, first ? 6000 : (S.every * (0.7 + Math.random() * 0.6)) * 1000); }

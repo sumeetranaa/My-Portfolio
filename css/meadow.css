@@ -157,3 +157,11 @@ body:not(.meadow) .meadow-grade,.meadow-postermode .meadow-grade{display:none}
 .snd.waiting .snd-b{animation:sndp 2.2s ease-out infinite}
 @keyframes sndp{0%{box-shadow:0 0 0 0 rgba(47,91,255,.45),0 10px 26px -12px rgba(12,30,50,.45)}70%{box-shadow:0 0 0 14px rgba(47,91,255,0),0 10px 26px -12px rgba(12,30,50,.45)}100%{box-shadow:0 0 0 0 rgba(47,91,255,0),0 10px 26px -12px rgba(12,30,50,.45)}}
 @media (prefers-reduced-motion:reduce){.snd.waiting .snd-b{animation:none}}
+/* storm: light type on the dark sky */
+.meadow-w4 #top h1 .ln{color:#F4F6F9!important}
+.meadow-w4 #top .sub{color:#DDE3EA!important}.meadow-w4 #top .sub b{color:#fff!important}
+.meadow-w4 .topnav .brand,.meadow-w4:not(.meadow-solid) .nav-links a{color:#F4F6F9!important}
+.meadow-w4 .topnav .brand-exp{color:rgba(244,246,249,.7)}
+.meadow-w4 .lift-eyebrow{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
+.meadow-w3 #top .sub{color:#1E2533!important}
+.meadow-nopost .meadow-poster{background-image:none!important}
