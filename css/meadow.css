@@ -70,3 +70,13 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 
 .meadow .nav-links a.nav-exp,.meadow .nav-links a.nav-about{display:inline-block!important}
 @media (max-width:480px){.meadow .nav-links a{font-size:13px;padding:6px 9px}.meadow .nav-links a.bt{padding:6px 11px!important}.meadow .topnav .brand{font-size:14px}}
+
+/* first paint: a still of the scene shows instantly; the live canvases fade in on top once drawn */
+.meadow-poster{position:fixed;inset:0;z-index:0;pointer-events:none;background:#BCD8F4 url(../assets/img/meadow-poster-wide.webp?v=1) center top/cover no-repeat}
+@media (max-aspect-ratio:1/1){.meadow-poster{background-image:url(../assets/img/meadow-poster-tall.webp?v=1)}}
+.meadow-sky,.meadow .meadow-cv{opacity:0;transition:opacity .35s ease}
+.meadow-live .meadow-sky,.meadow-live .meadow-cv{opacity:1}
+.meadow-live .meadow-poster{opacity:0;transition:opacity .2s .35s}
+.meadow-nogl .meadow-poster{opacity:1}
+.meadow-postermode .page,.meadow-postermode .meadow-poster{visibility:hidden!important}
+.meadow-postermode .meadow-cv,.meadow-postermode .meadow-sky{opacity:1!important}

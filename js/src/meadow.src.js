@@ -8,6 +8,7 @@ import * as THREE from 'three';
   const g = (location.search.match(/[?&]g=(\d)/) || [])[1] || '1';
   const body = document.body;
   body.classList.add('meadow', 'meadow-g' + g);
+  const posterMode = /[?&]poster\b/.test(location.search); if (posterMode) body.classList.add('meadow-postermode');
 
   const PRESETS = {
     1: { // noon
@@ -599,13 +600,13 @@ import * as THREE from 'three';
   // ---------- scroll + intro ----------
   const sheet = document.getElementById('experience');
   const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  let introT = reduce ? 1 : 0, sScroll = 0; const introStart = performance.now() + 250;
+  let introT = 1, sScroll = 0; const introStart = performance.now() + 250;
   const tmpPos = new THREE.Vector3(), tmpLook = new THREE.Vector3(), proj = new THREE.Vector3();
   let running = false, last = performance.now();
   function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
   addEventListener('scroll', kick, { passive: true });
 
-  let lastScroll = 0;
+  let lastScroll = 0, shown = false;
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -644,6 +645,7 @@ import * as THREE from 'three';
       o.sh.scale.setScalar(1 + o.hover * 0.35);
     }
     renderer.render(scene, camera);
+    if (!shown) { shown = true; requestAnimationFrame(() => body.classList.add('meadow-live')); }
     lastScroll = scrollY; body.classList.toggle('meadow-scrolled', scrollY > vh * 0.25);
     if (!reduce || introT < 1) requestAnimationFrame(frame); else running = false;
   }
