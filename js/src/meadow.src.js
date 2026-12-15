@@ -37,15 +37,22 @@ import * as THREE from 'three';
   canvas.className = 'meadow-cv';
   canvas.setAttribute('aria-hidden', 'true');
   body.insertBefore(canvas, body.firstChild);
+  // the sky lives on its own canvas underneath the fixed hero text; the land canvas sits above the text
+  const skyCanvas = document.createElement('canvas'); skyCanvas.className = 'meadow-sky'; skyCanvas.setAttribute('aria-hidden', 'true');
+  body.insertBefore(skyCanvas, body.firstChild);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  } catch (e) { body.classList.add('meadow-nogl'); canvas.remove(); return; }
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
+    var skyR = new THREE.WebGLRenderer({ canvas: skyCanvas, antialias: false, alpha: false });
+  } catch (e) { body.classList.add('meadow-nogl'); canvas.remove(); skyCanvas.remove(); return; }
   const small = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 700;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.4));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = P.exposure;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  skyR.setPixelRatio(Math.min(devicePixelRatio || 1, 1)); skyR.toneMapping = THREE.NeutralToneMapping; skyR.toneMappingExposure = P.exposure; skyR.outputColorSpace = THREE.SRGBColorSpace;
+  const skyScene = new THREE.Scene();
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
@@ -158,7 +165,7 @@ import * as THREE from 'three';
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
   sky.frustumCulled = false; sky.renderOrder = -10;
   sky.onBeforeRender = (r, s, cam) => { skyMat.uniforms.uAspect.value = cam.aspect || 1; };
-  scene.add(sky);
+  skyScene.add(sky);
 
   // ===== SKY SECTION END =====
 
@@ -507,7 +514,7 @@ import * as THREE from 'three';
     word.position.set(0, wordBaseY, WORD_Z);
   }
   function resize() {
-    vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false);
+    vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); skyR.setSize(vw, vh, false);
     camera.aspect = vw / vh; layoutScene();
   }
   resize(); addEventListener('resize', () => { resize(); kick(); });
@@ -552,6 +559,7 @@ import * as THREE from 'three';
     // the sky stays put (unshifted rays); the land is drawn with a lens shift equal to the scroll
     camera.clearViewOffset();
     skyMat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse); skyMat.uniforms.uCamWorld.value.copy(camera.matrixWorld);
+    skyR.render(skyScene, camera);
     camera.setViewOffset(vw, vh, 0, shift, vw, vh);
     carpetMat.uniforms.uCamZ.value = camera.position.z;
     proj.set(0, 0.3, CZ0).project(camera); grass.visible = proj.y < 1.15; carpet.visible = proj.y > -1.05;
@@ -572,7 +580,7 @@ import * as THREE from 'three';
       o.sh.scale.setScalar(1 + o.hover * 0.35);
     }
     renderer.render(scene, camera);
-    lastScroll = scrollY;
+    lastScroll = scrollY; body.classList.toggle('meadow-scrolled', scrollY > vh * 0.25);
     if (!reduce || introT < 1) requestAnimationFrame(frame); else running = false;
   }
   kick();
