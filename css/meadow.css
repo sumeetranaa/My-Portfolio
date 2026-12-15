@@ -190,3 +190,9 @@ html.mgate body{visibility:hidden}
   .meadow .nav-burger:hover{border-color:rgba(255,255,255,.75)}
   .meadow-w4:not(.meadow-solid) .nav-burger{color:#F4F6F9}
 }
+
+/* quieter chip, stronger heading */
+.meadow .lift-eyebrow{background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 0 0 2px;gap:8px;font-size:13px;font-weight:500;color:#4A5468;opacity:.85;margin-bottom:18px}
+.meadow .lift-eyebrow:before{width:6px;height:6px;background:#7D8AAE}
+@media (max-width:600px){.meadow .lift-eyebrow{font-size:clamp(11px,3.3vw,13px);padding:0 0 0 2px}.meadow .lift-eyebrow:before{width:6px;height:6px}}
+.meadow #top h1{font-weight:700!important;font-size:calc(var(--H1)*1.06)!important;letter-spacing:-.042em!important}
