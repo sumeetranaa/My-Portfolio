@@ -72,8 +72,12 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 @media (max-width:480px){.meadow .nav-links a{font-size:13px;padding:6px 9px}.meadow .nav-links a.bt{padding:6px 11px!important}.meadow .topnav .brand{font-size:14px}}
 
 /* first paint: a still of the scene shows instantly; the live canvases fade in on top once drawn */
-.meadow-poster{position:fixed;inset:0;z-index:0;pointer-events:none;background:#B4C5D8 url(../assets/img/meadow-poster-wide.webp?v=2) center top/cover no-repeat}
-@media (max-aspect-ratio:1/1){.meadow-poster{background-image:url(../assets/img/meadow-poster-tall.webp?v=2)}}
+/* the still (sky under the text, land over it, like the two canvases) is sized like the canvases and placed by index.html (meadowFitPoster) so it lines up with the live scene; without JS it simply covers */
+.meadow-poster{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:#B4C5D8 var(--mp,url(../assets/img/meadow-sky-w-b.webp?v=1)) center top/cover no-repeat}
+.meadow-poster.mp-land{z-index:2;background-color:transparent;background-image:var(--ml,url(../assets/img/meadow-land-w-b.webp?v=1))}
+@media (max-aspect-ratio:1/1){.meadow-poster{background-image:var(--mp,url(../assets/img/meadow-sky-p-s.webp?v=1))}.meadow-poster.mp-land{background-image:var(--ml,url(../assets/img/meadow-land-p-s.webp?v=1))}}
+.mp-late .meadow-poster{opacity:0}
+.meadow-poster{transition:opacity .4s}
 .meadow-sky,.meadow .meadow-cv{opacity:0;transition:opacity .35s ease}
 .meadow-live .meadow-sky,.meadow-live .meadow-cv{opacity:1}
 .meadow-live .meadow-poster{opacity:0;transition:opacity .2s .35s}
@@ -165,3 +169,11 @@ body:not(.meadow) .meadow-grade,.meadow-postermode .meadow-grade{display:none}
 .meadow-w4 .lift-eyebrow{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
 .meadow-w3 #top .sub{color:#1E2533!important}
 .meadow-nopost .meadow-poster{background-image:none!important}
+
+/* nothing is painted until the scene, fonts and images in view are ready (index.html), then it all shows in one frame */
+html.mgate{background:#fff}
+html.mgate body{visibility:hidden}
+/* the hero is already in place on first paint: no rise or fade on load */
+.meadow #top .ln,.meadow #top .sub{opacity:1;animation:none}
+@media (prefers-reduced-motion:no-preference){.cp-js .meadow .hl-pen .hpl{animation:hlai 5.5s ease-in-out infinite alternate}}
+.snd-now .snd-hint,.snd-now .snd-b{transition:none!important}

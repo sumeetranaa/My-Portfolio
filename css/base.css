@@ -7,10 +7,13 @@
 @font-face{font-family:'Nunito Sans';font-style:normal;font-display:swap;font-weight:400;src:url(../assets/fonts/nunito-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Nunito Sans';font-style:normal;font-display:swap;font-weight:600;src:url(../assets/fonts/nunito-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
+/* metric-matched stand-ins, used only if a web font is late: the text keeps its size and line breaks when the real font arrives */
+@font-face{font-family:'Onest Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Helvetica');size-adjust:104.9%;ascent-override:92.5%;descent-override:29.1%;line-gap-override:0%}
+@font-face{font-family:'Geist Mono Fallback';src:local('Courier New'),local('CourierNewPSMT'),local('Menlo');size-adjust:100%;ascent-override:100.5%;descent-override:29.5%;line-gap-override:0%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:#fff;color:#0B0D12;font-family:'Onest',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:#fff;color:#0B0D12;font-family:'Onest','Onest Fallback',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img{max-width:100%;height:auto}
-.page{background:#fff;color:#0B0D12;font-family:'Onest',Inter,system-ui,sans-serif;min-width:0;max-width:1440px;margin:0 auto;overflow-x:clip}
+.page{background:#fff;color:#0B0D12;font-family:'Onest','Onest Fallback',Inter,system-ui,sans-serif;min-width:0;max-width:1440px;margin:0 auto;overflow-x:clip}
 
 /* the two layouts: only-d on wide screens, only-m on narrow ones; display:contents keeps flex/grid parents intact */
 .only-d,.only-m{display:contents}

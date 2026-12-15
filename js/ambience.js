@@ -210,7 +210,10 @@
   if (wantOn) { on = true; var kickOff = function () { if (on) startAudio(); if (ac && ac.state === 'running') { GEST.forEach(function (t) { removeEventListener(t, kickOff, true); }); waiting(false); } };
     GEST.forEach(function (t) { addEventListener(t, kickOff, true); });
     try { startAudio(); } catch (e) {}
-    setTimeout(function () { if (on && (!ac || ac.state !== 'running')) waiting(true); else GEST.forEach(function (t) { removeEventListener(t, kickOff, true); }); }, 400);
+    var decide = function () { if (on && (!ac || ac.state !== 'running')) waiting(true); else GEST.forEach(function (t) { removeEventListener(t, kickOff, true); }); };
+    // while the page is still held back (index.html), the hint is set in the same frame the page first shows, without its fade
+    if (window.__mOnReveal) window.__mOnReveal.push(function () { wrap.classList.add('snd-now'); decide(); requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.remove('snd-now'); }); }); });
+    else setTimeout(decide, 400);
     if (ac) ac.onstatechange = function () { if (ac.state === 'running') waiting(false); }; }
   function paint() { if (!on) waiting(false); wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', on ? 'Mute rain sound' : 'Play rain sound'); }
   btn.addEventListener('click', function (e) { e.stopPropagation(); on = !on; if (on) startAudio(); else stopAudio(); try { localStorage.setItem('meadowMuted', on ? '0' : '1'); } catch (er) {} paint(); });

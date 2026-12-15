@@ -9,6 +9,17 @@ function meadowInit() {
   const body = document.body;
   body.classList.add('meadow', 'meadow-g' + g);
   const posterMode = /[?&]poster\b/.test(location.search); if (posterMode) body.classList.add('meadow-postermode');
+  // Framing: one camera pitch per shape of screen (portrait, mid, wide). The crest is placed under the hero text with a
+  // vertical lens shift, so every viewport is an exact crop of one still per shape. index.html positions that still
+  // (the poster shown before this script runs) with the same numbers, so the hand-off to the live scene does not move.
+  // cf0 = where the crest sits (fraction of the screen height) at the base pitch; aref = the screen shape the clouds are laid out for.
+  const FRAME = { p: { fov: 44, cf0: 0.644, aref: 0.462 }, m: { fov: 34, cf0: 0.665, aref: 1.333 }, w: { fov: 30, cf0: 0.585, aref: 1.6 } };
+  // the crest can sit anywhere from CF_LO to CF_HI of the screen height, so a still covers 1 + (CF_HI - CF_LO) screen heights.
+  // index.html holds the same numbers (meadowCf) and decides where the crest goes; this file only follows it.
+  const CF_LO = 0.35, CF_HI = 0.8, SPAN = 1 + CF_HI - CF_LO;
+  const PQ = posterMode ? new URLSearchParams(location.search) : null;
+  const pcls = PQ && FRAME[PQ.get('pc')] ? PQ.get('pc') : null; // still capture: ?poster=1&pc=w|m|p&ps=0|1&am=<width in screen heights>
+  const clsOf = (a) => pcls || (a < 1 ? 'p' : a < 1.4 ? 'm' : 'w');
 
   const PRESETS = {
     1: { // noon
@@ -86,7 +97,7 @@ function meadowInit() {
     renderer.setClearColor(0x000000, 0);
     var skyR = new THREE.WebGLRenderer({ canvas: skyCanvas, antialias: false, alpha: false });
   } catch (e) { body.classList.add('meadow-nogl'); canvas.remove(); skyCanvas.remove(); return; }
-  const small = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 700;
+  const small = pcls && PQ.has('ps') ? PQ.get('ps') === '1' : Math.min(innerWidth, innerHeight) < 700 || innerWidth < 700;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.4));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = P.exposure;
@@ -125,13 +136,13 @@ function meadowInit() {
       uSun: { value: sunDir }, uSunCol: { value: C(P.sunCol) }, uGlow: { value: C(P.glow) }, uGlowAmt: { value: P.glowAmt },
       uCloud: { value: C(P.cloud) }, uCloudShade: { value: C(P.cloudShade) }, uCover: { value: P.cover }, uStars: { value: g === '3' ? 1 : 0 },
       uCScale: { value: P.skyCloudScale || 9 }, uCHeight: { value: P.skyCloudHeight || 0.15 }, uCSide: { value: P.skyCloudSide == null ? 1 : P.skyCloudSide },
-      uAspect: { value: 1 }, uDeck: { value: P.deck || 0 }, uDeckCol: { value: C(P.deckCol || '#FFFFFF') }, uDeckShade: { value: C(P.deckShade || '#AAAAAA') }
+      uAspect: { value: 1 }, uEnvK: { value: 1 }, uDeck: { value: P.deck || 0 }, uDeckCol: { value: C(P.deckCol || '#FFFFFF') }, uDeckShade: { value: C(P.deckShade || '#AAAAAA') }
     },
     vertexShader: `varying vec2 vNdc; void main(){ vNdc=position.xy; gl_Position=vec4(position.xy,.9999,1.); }`,
     fragmentShader: NOISE + `
       varying vec2 vNdc; uniform float uTime; uniform mat4 uInvProj; uniform mat4 uCamWorld;
       uniform vec3 uTop,uMid,uHor,uSun,uSunCol,uGlow,uCloud,uCloudShade; uniform float uGlowAmt,uCover,uStars;
-      uniform float uCScale,uCHeight,uCSide,uAspect,uDeck; uniform vec3 uDeckCol,uDeckShade;
+      uniform float uCScale,uCHeight,uCSide,uAspect,uEnvK,uDeck; uniform vec3 uDeckCol,uDeckShade;
       // envelope height of the cloud bank at this azimuth / screen x
       float env(float az, float sx){
         float pr=smoothstep(1.2,.5,uAspect);                            // portrait: lower, broader banks
@@ -177,7 +188,7 @@ function meadowInit() {
           dc=mix(dc,uHor,.45*(1.-smoothstep(0.,.12,e)));
           col=mix(col,dc,cov*clamp(.35+uDeck,0.,1.));
         }
-        float H=env(az,vNdc.x);
+        float H=env(az,vNdc.x*uEnvK);
         if(e>-.02 && e<H*1.45+.01){
           vec2 q=vec2(az,e)*uCScale; q.x+=uTime*.0025*uCScale;
           vec2 w=vec2(vnoise(q*.7+1.3),vnoise(q*.7+7.1))-.5;
@@ -214,7 +225,7 @@ function meadowInit() {
   });
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
   sky.frustumCulled = false; sky.renderOrder = -10;
-  sky.onBeforeRender = (r, s, cam) => { skyMat.uniforms.uAspect.value = cam.aspect || 1; };
+
   skyScene.add(sky);
 
   // ===== SKY SECTION END =====
@@ -474,7 +485,11 @@ function meadowInit() {
   // ---------- grass ----------
   // Fine, dense blades near the camera (log-distributed in depth, wider + sparser with distance),
   // shaded with the terrain's exaggerated normal + curvature AO so the ridges read, translucent tips.
-  const BLADES = small ? 40000 : 110000;
+  // blades spread across the view's width; a still drawn wider than the screen gets more of them so the density matches
+  const gAr = pcls ? Number(PQ.get('am')) : innerWidth / Math.max(1, innerHeight), gFov = FRAME[clsOf(gAr)].fov;
+  const gHt = (a) => Math.max(Math.tan(THREE.MathUtils.degToRad(gFov / 2)) * a, small ? 0.2 : 0.5) * 1.1;
+  const BLADES0 = small ? 40000 : 110000;
+  const BLADES = pcls ? Math.max(BLADES0, Math.round(BLADES0 * (gHt(gAr) * 9 + 1.7) / (gHt(FRAME[pcls].aref) * 9 + 1.7))) : BLADES0;
   const seg = 5, bpos = [], bidx = [];
   for (let i = 0; i <= seg; i++) { const t = i / seg; if (i < seg) { bpos.push(-0.5, t, 0, 0.5, t, 0); } else bpos.push(0, 1, 0); }
   for (let i = 0; i < seg - 1; i++) { const a = i * 2; bidx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -484,8 +499,7 @@ function meadowInit() {
   const off = new Float32Array(BLADES * 3), prm = new Float32Array(BLADES * 4), gin = new Float32Array(BLADES * 4);
   let rs = 1234567; const R = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
   {
-    const ar = innerWidth / Math.max(1, innerHeight), fov = ar < 1 ? 44 : ar < 1.4 ? 34 : 30;
-    const ht = Math.max(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * ar, small ? 0.2 : 0.5) * 1.1;
+    const ht = gHt(gAr); let rsAfter = 0;
     const D0 = small ? 3.5 : 4.8, D1 = 37;
     for (let i = 0; i < BLADES; i++) {
       const u = Math.pow(R(), 0.9);
@@ -500,7 +514,9 @@ function meadowInit() {
       prm[i * 4 + 1] = (0.0055 + R() * 0.0055) * (1 + d * 0.1);      // width (wider far away for coverage)
       prm[i * 4 + 2] = (R() * 2 - 1) * 1.2;                          // facing jitter
       prm[i * 4 + 3] = R();
+      if (i === BLADES0 - 1) rsAfter = rs;
     }
+    rs = rsAfter; // the rest of the scene draws the same random numbers however many blades there are
   }
   bgeo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3));
   bgeo.setAttribute('aP', new THREE.InstancedBufferAttribute(prm, 4)); bgeo.setAttribute('aG', new THREE.InstancedBufferAttribute(gin, 4));
@@ -622,23 +638,29 @@ function meadowInit() {
   let vw = 0, vh = 0;
   const ndcTmp = new THREE.Vector2(), ray = new THREE.Raycaster();
   function subBottom() { const el = document.querySelector('#top .sub') || document.getElementById('top'); return el.getBoundingClientRect().bottom + scrollY; }
+  let layoutY = 0; // lens shift in pixels: moves the whole view up or down without tilting the camera
+  function setOff(extra) { if (pcls) camera.setViewOffset(vw, vh / SPAN, 0, layoutY + extra, vw, vh); else camera.setViewOffset(vw, vh, 0, layoutY + extra, vw, vh); }
   function layoutScene() {
-    const portrait = camera.aspect < 1;
-    camera.fov = portrait ? 44 : camera.aspect < 1.4 ? 34 : 30; camera.updateProjectionMatrix();
+    const F = FRAME[clsOf(vw / vh)], portrait = clsOf(vw / vh) === 'p';
+    camera.fov = F.fov; camera.updateProjectionMatrix();
+    skyMat.uniforms.uAspect.value = F.aref; skyMat.uniforms.uEnvK.value = camera.aspect / F.aref;
     const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const sb = subBottom() + (portrait ? 14 : 20);
     const wantPx = vh * (portrait ? 0.07 : 0.12);
-    const cf = Math.min(0.8, Math.max(0.5, (sb + wantPx) / vh));
+    const sb = pcls ? F.cf0 * vh - wantPx : subBottom() + (portrait ? 14 : 20);
+    // where the crest sits: the big hill rises just past the bottom of the subheading (index.html: meadowCf); old rule as a fallback
+    const cf = pcls ? F.cf0 : window.meadowCf ? window.meadowCf(vw, vh, canvas.clientHeight || vh) : Math.min(CF_HI, Math.max(CF_LO, (sb + wantPx) / vh));
     const dC = CAM_Z - CREST_Z, ct = crestTop();
-    const pitch = Math.atan((ct - CAM_Y) / dC) - Math.atan((1 - 2 * cf) * tf);
+    const pitch = Math.atan((ct - CAM_Y) / dC) - Math.atan((1 - 2 * F.cf0) * tf);
+    // live: shift the view so the crest lands at cf; still: draw the whole band the crest can move through (SPAN screen heights)
+    layoutY = pcls ? (F.cf0 - CF_HI) * vh / SPAN : -(cf - F.cf0) * vh;
     camA.look.set(0, CAM_Y + Math.tan(pitch) * 33, CAM_Z - 33);
     // pixels the lawn moves per unit the camera travels back, measured at the fully shifted view
     S1 = vh * 0.95;
-    camera.position.copy(camA.pos); camera.lookAt(camA.look); camera.setViewOffset(vw, vh, 0, S1, vw, vh); camera.updateMatrixWorld();
+    camera.position.copy(camA.pos); camera.lookAt(camA.look); setOff(S1); camera.updateMatrixWorld();
     const pt = new THREE.Vector3(); { ndcTmp.set(0, -0.2); ray.setFromCamera(ndcTmp, camera); const o = ray.ray.origin, d = ray.ray.direction; const t = (o.y - 0.08) / -d.y; pt.copy(o).addScaledVector(d, Math.max(0.5, t)); }
     const a = pt.clone().project(camera).y; camera.position.z += 1; camera.updateMatrixWorld(); const b2 = pt.clone().project(camera).y;
-    ppu = Math.max(20, Math.abs(a - b2) * vh / 2); camera.clearViewOffset();
-    // wordmark: top just under the text, bottom 30% hidden behind the crest
+    ppu = Math.max(20, Math.abs(a - b2) * vh / 2); camera.position.copy(camA.pos); setOff(0); camera.updateMatrixWorld();
+    // wordmark (off): top just under the text, bottom 30% hidden behind the crest
     const dW = CAM_Z - WORD_Z;
     const topY = CAM_Y + dW * Math.tan(pitch + Math.atan((1 - 2 * sb / vh) * tf));
     const sight = CAM_Y + (ct - CAM_Y) * dW / dC;
@@ -648,10 +670,11 @@ function meadowInit() {
     word.scale.set(hgt * wordAspect, hgt, 1);
     wordBaseY = sight - 0.3 * hgt + hgt / 2;
     word.position.set(0, wordBaseY, WORD_Z);
+    if (!pcls) window.__meadowFrame = { cls: clsOf(vw / vh), cf, shift: -layoutY, vw, vh };
   }
   function resize() {
     vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); skyR.setSize(vw, vh, false);
-    camera.aspect = vw / vh; layoutScene();
+    camera.aspect = pcls ? vw / (vh / SPAN) : vw / vh; layoutScene();
   }
   resize(); addEventListener('resize', () => { resize(); kick(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutScene(); kick(); });
@@ -682,7 +705,7 @@ function meadowInit() {
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!reduce) timeU.value += dt;
+    if (!reduce && !posterMode) timeU.value += dt; // a still is drawn at time 0, the moment the live scene starts from
     if (introT < 1) introT = Math.max(0, Math.min(1, (now - introStart) / 2600));
     const ie = ease(introT);
     const sy = Math.max(0, scrollY), shift = Math.min(sy, S1), travel = Math.max(0, sy - S1) / ppu;
@@ -693,10 +716,10 @@ function meadowInit() {
     if (!coarse && !reduce) { tmpPos.x += mx * 0.55; tmpPos.y -= my * 0.18; }
     camera.position.copy(tmpPos); camera.lookAt(tmpLook); camera.updateMatrixWorld();
     // the sky stays put (unshifted rays); the land is drawn with a lens shift equal to the scroll
-    camera.clearViewOffset();
+    setOff(0);
     skyMat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse); skyMat.uniforms.uCamWorld.value.copy(camera.matrixWorld);
     skyR.render(skyScene, camera);
-    camera.setViewOffset(vw, vh, 0, shift, vw, vh);
+    setOff(shift);
     carpetMat.uniforms.uCamZ.value = camera.position.z;
     proj.set(0, 0.3, CZ0).project(camera); grass.visible = STYLE === 'grass' && proj.y < 1.15; carpet.visible = STYLE === 'grass' && proj.y > -1.05;
     if (surfMat) { surfMat.uniforms.uMouse.value.copy(mouseW); surfMat.uniforms.uMouseOn.value = mouseOn; }
