@@ -14,7 +14,7 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow .topnav{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;padding:0 var(--PAD)!important;height:var(--NAVH)}
 .meadow .topnav>*{pointer-events:auto}
 .meadow .topnav .brand{font-size:15px;transition:opacity .4s}
-.meadow .topnav .brand-exp{display:none}
+.meadow .topnav .brand-exp{display:inline}
 .meadow-scrolled .topnav .brand{opacity:0;pointer-events:none}
 .meadow .nav-burger{display:none!important}
 .meadow .nav-links{display:flex!important;gap:2px!important;padding:4px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);
@@ -22,7 +22,6 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow .nav-links a{font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;line-height:1.2;text-decoration:none;background-image:none!important}
 .meadow .nav-links a:hover{background:rgba(255,255,255,.75)}
 .meadow .nav-links a.bt{border:0!important;background:#0B0D12!important;color:#fff!important;padding:6px 14px!important;border-radius:999px!important}
-.meadow .lift-eyebrow .yrs{font-weight:600;color:#2F5BFF}
 
 /* layers: sky canvas, then the fixed hero, then the land canvas, then everything that rides on the grass */
 .meadow-sky{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;pointer-events:none}
@@ -37,15 +36,23 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 
 /* selected work on the grass: cards keep their live sizes and spacing */
 .meadow #work>.mono{color:#fff!important;text-shadow:0 1px 12px rgba(10,40,10,.45)}
-.meadow .wknav button{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.meadow .wknav{display:none!important}
 .meadow .wk .cv{box-shadow:0 30px 60px -22px rgba(12,40,8,.5),0 8px 20px -10px rgba(12,40,8,.3);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s;will-change:transform}
 .meadow .wk .cv:hover{box-shadow:0 46px 80px -24px rgba(12,40,8,.55),0 10px 24px -12px rgba(12,40,8,.3)}
 
-/* everything below rides on the grass: each section is a frosted panel so text stays readable */
-.meadow #experience,.meadow #about{background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(150%) blur(18px);backdrop-filter:saturate(150%) blur(18px);
-  border-radius:32px;border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 70px -30px rgba(12,40,8,.45);
+/* everything below rides on the grass: each section is a solid white panel */
+.meadow #experience,.meadow #about,.meadow #contact{background:#fff;border-radius:32px;border:1px solid #E1E5EE;box-shadow:0 30px 70px -30px rgba(12,40,8,.45);
   width:calc(100% - 2*var(--CM));padding-top:var(--TLM)!important;margin-bottom:var(--CM)}
-.meadow #contact{box-shadow:0 30px 70px -30px rgba(12,40,8,.5)}
+/* contact in the same white theme */
+.meadow #contact{color:#0B0D12;padding:var(--CP-r)!important;margin-left:auto;margin-right:auto;background-color:#fff!important;background-image:none!important}
+.meadow #contact .ct-title{color:#0B0D12}
+.meadow .ct-card{color:#0B0D12;background:#F3F5F9;border-color:#E1E5EE}
+.meadow .ct-ic{background:#2F5BFF;color:#fff}
+.meadow .ct-th{box-shadow:0 8px 16px -8px rgba(20,30,60,.35)}
+.meadow .ct-card,.meadow .ct-card:hover,.meadow .ct-card:focus-visible{-webkit-backdrop-filter:none;backdrop-filter:none}
+.meadow .ct-card:hover,.meadow .ct-card:focus-visible{background:#fff;color:#0B0D12;border-color:#CBD1DF;box-shadow:0 18px 30px -14px rgba(20,40,120,.3)}
+.meadow .ct-card:hover .ct-ic,.meadow .ct-card:focus-visible .ct-ic{background:#2F5BFF;color:#fff}
+.meadow .ct-card:focus-visible{outline-color:#2F5BFF}
 .meadow .page>footer{color:#fff!important;text-shadow:0 1px 10px rgba(10,40,10,.5);max-width:1440px;margin:0 auto;box-sizing:border-box}
 
 /* golden hour */
@@ -60,6 +67,6 @@ body.meadow-nogl{background:linear-gradient(#A9CDF6 0,#E4EEF8 52%,#5E9B34 52%,#2
 .meadow-g3 .lift-eyebrow{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)!important;color:#fff}
 
 @media (max-width:899px){.meadow #experience,.meadow #about{border-radius:24px}}
-@media (prefers-reduced-transparency:reduce){.meadow #experience,.meadow #about{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 .meadow .nav-links a.nav-exp,.meadow .nav-links a.nav-about{display:inline-block!important}
 @media (max-width:480px){.meadow .nav-links a{font-size:13px;padding:6px 9px}.meadow .nav-links a.bt{padding:6px 11px!important}.meadow .topnav .brand{font-size:14px}}
