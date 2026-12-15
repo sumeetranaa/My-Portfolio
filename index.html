@@ -62,6 +62,7 @@ W.meadowCf=function(vw,vh,hc){
   return Math.min(HI,Math.max(LO,(b-(vw<vh?.45:.7)*lh+4)/hc-m));
 };
 /* the still for this screen shape: [width in screen heights, file] */
+var NAT=innerWidth<900||matchMedia('(pointer: coarse)').matches,FILL={pb:'#336229',ps:'#3c6b32',mb:'#224e1e',ms:'#285524',wb:'#244f23',ws:'#295527'};if(NAT)d.className+=' mnat';
 var S={wb:2.2,ws:2.2,mb:1.4,ms:1.4,pb:1,ps:.7},vw0=innerWidth,vh0=innerHeight,
     key=cls(vw0/vh0)+(Math.min(vw0,vh0)<700||vw0<700?'s':'b'),sfx=key.charAt(0)+'-'+key.charAt(1)+'.webp?v=1',img,sky;
 /* two layers like the live scene: the sky under the hero text, the land (with transparency) over it */
@@ -72,8 +73,12 @@ function fit(){
   var vw=innerWidth,vh=innerHeight,hc=el.clientHeight||vh,am=S[key],cf=W.meadowCf(vw,vh,hc),w=am*vh,h=SPAN*hc,x=(vw-w)/2,y=(cf-HI)*hc;
   if(cls(vw/vh)+(Math.min(vw,vh)<700||vw<700?'s':'b')!==key||w<vw){w=Math.max(w,vw);h=w/am*SPAN*hc/vh;x=(vw-w)/2;y=(cf-HI)*h/SPAN}
   for(var i=0;i<E.length;i++){E[i].style.backgroundSize=w.toFixed(1)+'px '+h.toFixed(1)+'px';E[i].style.backgroundPosition=x.toFixed(1)+'px '+y.toFixed(1)+'px'}
+  /* phones/tablets: until the live scene is up, the still's grass scrolls with the page (and runs on in plain green below it) instead of staying fixed */
+  if(NAT&&E[1]){var bt=Math.ceil(Math.max(hc,y+h));E[1].style.height=bt+'px';E[1].style.setProperty('--mft',bt+'px');E[1].style.setProperty('--mfc',FILL[key]||'#2d5a27')}
 }
 W.meadowFitPoster=fit;addEventListener('resize',fit);
+/* header states follow the scroll even when the live scene is not running */
+addEventListener('scroll',function(){var b=document.body;if(b&&b.classList.contains('meadow')){b.classList.toggle('meadow-scrolled',scrollY>innerHeight*.25);b.classList.toggle('meadow-solid',scrollY>innerHeight*.42)}},{passive:true});
 d.className+=' mgate';
 var t0=performance.now(),done=false,cb=W.__mOnReveal=[];
 function dec(i){return i.decode?i.decode().catch(function(){}):Promise.resolve()}
@@ -98,7 +103,7 @@ if(document.fonts)document.fonts.addEventListener('loadingdone',function(){if(do
 <link rel="stylesheet" href="css/home.css?v=sc13">
 <script>(function(){var m={"#lendee":"/lendee/","#design-system":"/denefits/","#case-lendee":"/lendee/","#case-design-system":"/denefits/"},t=m[location.hash];if(t)location.replace(t)})()</script>
 <link rel="stylesheet" href="css/reading-progress.css"><link rel="stylesheet" href="css/lift.css?v=lf12">
-<link rel="stylesheet" href="css/meadow.css?v=22">
+<link rel="stylesheet" href="css/meadow.css?v=23">
 </head>
 <body class="meadow meadow-g7">
 <div class="reading-progress" aria-hidden="true"></div>
