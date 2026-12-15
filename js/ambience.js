@@ -7,6 +7,10 @@
   // settings (defaults = the original "Distant storm")
   var DEF = { volume: 0.14, rain: 0.18, hiss: 0.6, drops: 0.09, wind: 0.14, warmth: 0.04, space: 0.06, thunder: 0.91, every: 10, visual: 1 };
   var S = DEF; // locked to the chosen settings
+  // how rain meets the page: splash | ripple | trickle | mist | glass  (?fx=...)
+  var FX = (location.search.match(/[?&]fx=(\w+)/) || [])[1] || 'splash';
+  var runners = [], panes = [], mx = -999, my = -999, paneT = 0;
+  addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
 
   // ---------- rain on screen ----------
   // Far drops fall behind the page. Near drops fall in front of it and land on the tops of the heading words,
@@ -40,12 +44,47 @@
     });
     dirty = false;
   }
+  function hit(x, y, s) {
+    if (FX === 'ripple') { parts.push({ ring: 1, x: x, y: y, t: 0, life: 0.55, big: 1 }); parts.push({ ring: 1, x: x, y: y, t: -0.12, life: 0.5, big: 0.6 }); parts.push({ glint: 1, x: x, y: y, t: 0, life: 0.18 }); return; }
+    if (FX === 'mist') { for (var i = 0; i < 10 && parts.length < 700; i++) parts.push({ mist: 1, x: x, y: y, vx: (Math.random() * 2 - 1) * 40, vy: -(10 + Math.random() * 40), life: 0.7 + Math.random() * 0.6, t: 0, r: 1.5 + Math.random() * 3 });
+      parts.push({ ring: 1, x: x, y: y, t: 0, life: 0.3 }); return; }
+    if (FX === 'trickle') { var rb = s.el.getBoundingClientRect ? s.el.getBoundingClientRect() : null; if (!rb || runners.length > 140) return;
+      var stop = s.k === 'w' ? rb.height * (0.55 + Math.random() * 0.35) : Math.min(rb.height, 60 + Math.random() * 220);
+      runners.push({ el: s.el, dx: x - rb.left, dy: y - rb.top, y0: y - rb.top, stop: y - rb.top + stop, v: 0, t: 0, r: 1.2 + Math.random() * 1.1, trail: [], hold: Math.random() * 0.8, life: 0 });
+      parts.push({ ring: 1, x: x, y: y, t: 0, life: 0.22 }); return; }
+    splash(x, y, s);
+  }
   function splash(x, y, s) {
     var n = 3 + Math.floor(Math.random() * 4);
     for (var i = 0; i < n && parts.length < 500; i++) parts.push({ x: x, y: y, vx: (Math.random() * 2 - 1) * 90, vy: -(50 + Math.random() * 120), life: 0.28 + Math.random() * 0.2, t: 0, r: 0.7 + Math.random() * 0.8 });
     parts.push({ ring: 1, x: x, y: y, t: 0, life: 0.28 });
     if (beads.length < 160 && Math.random() < 0.45) { var ref = s.el.getBoundingClientRect ? s.el.getBoundingClientRect() : null;
       if (ref) beads.push({ el: s.el, dx: x - ref.left, dy: y - ref.top, t: 0, life: 1.8 + Math.random() * 1.8, r: 1.1 + Math.random() * 1.2, slide: Math.random() < 0.3 ? 6 + Math.random() * 10 : 0 }); }
+  }
+  function bead(c, x, y, r, a) { // a glassy water drop: soft shadow rim, body, highlight
+    c.fillStyle = 'rgba(60,76,100,' + (0.22 * a).toFixed(3) + ')'; c.beginPath(); c.ellipse(x, y + r * 0.25, r * 1.05, r, 0, 0, 6.283); c.fill();
+    var g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + (0.75 * a).toFixed(3) + ')'); g.addColorStop(0.55, 'rgba(225,235,248,' + (0.25 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(120,140,170,' + (0.35 * a).toFixed(3) + ')');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(255,255,255,' + (0.9 * a).toFixed(3) + ')'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.28, 0, 6.283); c.fill();
+  }
+  function drawRunners(dt) { // drops that land, hesitate, then run down the face of the word or card leaving a wet trail
+    for (var i = runners.length - 1; i >= 0; i--) { var u = runners[i]; u.t += dt; var rb = u.el.getBoundingClientRect();
+      if (u.t > u.hold && u.dy < u.stop) { u.v = Math.min(70, u.v + 60 * dt) * (Math.random() < 0.03 ? 0.2 : 1); u.dy += u.v * dt; u.dx += (Math.random() - 0.5) * 6 * dt; if (u.trail.length === 0 || u.dy - u.trail[u.trail.length - 1][1] > 2) u.trail.push([u.dx, u.dy]); }
+      if (u.dy >= u.stop) u.life += dt; var a = 1 - Math.max(0, u.life - 1.2) / 1.2; if (a <= 0) { runners.splice(i, 1); continue; }
+      if (u.trail.length > 1) { fx.strokeStyle = 'rgba(120,140,168,' + (0.22 * a).toFixed(3) + ')'; fx.lineWidth = u.r * 0.9; fx.lineCap = 'round'; fx.beginPath(); fx.moveTo(rb.left + u.trail[0][0], rb.top + u.trail[0][1]);
+        for (var j = 1; j < u.trail.length; j++) fx.lineTo(rb.left + u.trail[j][0], rb.top + u.trail[j][1]); fx.stroke(); }
+      bead(fx, rb.left + u.dx, rb.top + u.dy, u.r, a); }
+  }
+  function drawPane(dt) { // rain on a glass pane in front of the page: drops gather, merge, slide; your cursor wipes them
+    paneT += dt * (6 + S.visual * 10); while (paneT > 1 && panes.length < 260) { paneT -= 1; panes.push({ x: Math.random() * W, y: Math.random() * Hh, r: 0.8 + Math.pow(Math.random(), 3) * 3.5, v: 0, t: 0, trail: [] }); }
+    for (var i = panes.length - 1; i >= 0; i--) { var q = panes[i]; q.t += dt;
+      if (Math.hypot(q.x - mx, q.y - my) < 46) { panes.splice(i, 1); continue; }
+      if (q.r > 2.6 && Math.random() < 0.004) q.v = 40 + Math.random() * 60;
+      if (q.v > 0) { q.y += q.v * dt; q.x += (Math.random() - 0.5) * 10 * dt; q.trail.push([q.x, q.y]); if (q.trail.length > 40) q.trail.shift();
+        for (var j = 0; j < panes.length; j++) { var o = panes[j]; if (o !== q && o.v === 0 && Math.abs(o.x - q.x) < q.r + o.r && Math.abs(o.y - q.y) < q.r + o.r) { q.r = Math.min(5, Math.hypot(q.r, o.r)); panes.splice(j, 1); if (j < i) i--; break; } }
+        if (q.y > Hh + 10) { panes.splice(i, 1); continue; } }
+      if (q.trail.length > 1) { fx.strokeStyle = 'rgba(200,214,232,0.18)'; fx.lineWidth = q.r * 0.8; fx.lineCap = 'round'; fx.beginPath(); fx.moveTo(q.trail[0][0], q.trail[0][1]); for (var k = 1; k < q.trail.length; k++) fx.lineTo(q.trail[k][0], q.trail[k][1]); fx.stroke(); }
+      bead(fx, q.x, q.y, q.r, Math.min(1, q.t * 4)); }
   }
   var last = performance.now(), gustT = 0, flash = 0, frameN = 0;
   function frame(now) {
@@ -56,7 +95,7 @@
     var shown = Math.floor(drops.length * S.visual);
     for (var i = 0; i < shown; i++) {
       var d = drops[i]; d.py = d.y; d.y += d.v * dt; d.x += d.v * wind * dt;
-      if (d.hit) { for (var j = 0; j < SURF.length; j++) { var sf = SURF[j]; if (d.x > sf.l && d.x < sf.r && d.py < sf.t && d.y >= sf.t) { splash(d.x, sf.t, sf); seed(d, true); break; } } }
+      if (d.hit && FX !== 'glass') { for (var j = 0; j < SURF.length; j++) { var sf = SURF[j]; if (d.x > sf.l && d.x < sf.r && d.py < sf.t && d.y >= sf.t) { hit(d.x, sf.t, sf); seed(d, true); break; } } }
       if (d.y - d.len > Hh || d.x > W + 140) seed(d, true);
       var c = d.near ? fx : bx, tx = d.x - d.len * wind, ty = d.y - d.len;
       var al = d.dark ? d.a * (d.near ? 1.05 : 0.7) : Math.min(0.55, d.a * 1.7), col = d.dark ? '78,94,118,' : '255,255,255,';
@@ -65,7 +104,12 @@
     }
     // splashes
     for (i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } var f = 1 - p.t / p.life;
-      if (p.ring) { fx.strokeStyle = 'rgba(90,108,132,' + (0.35 * f).toFixed(3) + ')'; fx.lineWidth = 0.8; fx.beginPath(); fx.ellipse(p.x, p.y, 1 + 7 * (1 - f), 0.6 + 1.6 * (1 - f), 0, 0, 6.283); fx.stroke(); continue; }
+      if (p.t < 0) continue;
+      if (p.ring) { var bg = p.big ? 2.1 * p.big : 1; fx.strokeStyle = 'rgba(90,108,132,' + (0.35 * f).toFixed(3) + ')'; fx.lineWidth = 0.8; fx.beginPath(); fx.ellipse(p.x, p.y, 1 + 7 * bg * (1 - f), 0.6 + 1.6 * bg * (1 - f), 0, 0, 6.283); fx.stroke();
+        if (p.big) { fx.strokeStyle = 'rgba(255,255,255,' + (0.5 * f).toFixed(3) + ')'; fx.beginPath(); fx.ellipse(p.x, p.y - 0.6, 1 + 7 * bg * (1 - f), 0.6 + 1.6 * bg * (1 - f), 0, 3.4, 6.0); fx.stroke(); } continue; }
+      if (p.glint) { fx.fillStyle = 'rgba(255,255,255,' + (0.9 * f).toFixed(3) + ')'; fx.beginPath(); fx.arc(p.x, p.y - 1, 1.6 * f + 0.4, 0, 6.283); fx.fill(); continue; }
+      if (p.mist) { p.vx *= Math.pow(0.3, dt); p.vy = p.vy * Math.pow(0.4, dt) - 6 * dt; p.x += (p.vx + 12) * dt; p.y += p.vy * dt;
+        fx.fillStyle = 'rgba(236,242,250,' + (0.22 * f * Math.min(1, p.t * 8)).toFixed(3) + ')'; fx.beginPath(); fx.arc(p.x, p.y, p.r * (1 + (1 - f) * 1.5), 0, 6.283); fx.fill(); continue; }
       p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       fx.fillStyle = 'rgba(120,140,165,' + (0.6 * f).toFixed(3) + ')'; fx.beginPath(); fx.arc(p.x, p.y, p.r, 0, 6.283); fx.fill(); }
     // beads: a tiny drop of water resting where rain landed, some slide down a little, then fade
@@ -74,6 +118,8 @@
       var x = rb.left + bd.dx, y = rb.top + bd.dy + bd.slide * Math.min(1, bd.t / bd.life) - bd.r * 0.6;
       fx.fillStyle = 'rgba(110,130,158,' + (0.28 * fb).toFixed(3) + ')'; fx.beginPath(); fx.ellipse(x, y, bd.r * 1.15, bd.r, 0, 0, 6.283); fx.fill();
       fx.fillStyle = 'rgba(255,255,255,' + (0.85 * fb).toFixed(3) + ')'; fx.beginPath(); fx.arc(x - bd.r * 0.35, y - bd.r * 0.35, bd.r * 0.38, 0, 6.283); fx.fill(); }
+    if (FX === 'trickle') drawRunners(dt);
+    if (FX === 'glass') drawPane(dt);
     if (flash > 0.001) { bx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; bx.fillRect(0, 0, W, Hh); flash *= Math.pow(0.02, dt); }
     requestAnimationFrame(frame);
   }
@@ -153,8 +199,12 @@
   wrap.innerHTML = '<button type="button" class="snd-b" aria-pressed="false" aria-label="Play rain sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
   document.body.appendChild(wrap);
   var btn = wrap.querySelector('.snd-b');
+  var wantOn = true; try { wantOn = localStorage.getItem('meadowMuted') !== '1'; } catch (e) {}
+  if (wantOn) { on = true; var kickOff = function () { ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { removeEventListener(t, kickOff, true); }); if (on) startAudio(); };
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { addEventListener(t, kickOff, true); });
+    try { startAudio(); } catch (e) {} }
   function paint() { wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', on ? 'Mute rain sound' : 'Play rain sound'); }
-  btn.addEventListener('click', function () { on = !on; if (on) startAudio(); else stopAudio(); paint(); });
+  btn.addEventListener('click', function (e) { e.stopPropagation(); on = !on; if (on) startAudio(); else stopAudio(); try { localStorage.setItem('meadowMuted', on ? '0' : '1'); } catch (er) {} paint(); });
   document.addEventListener('visibilitychange', function () { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
   paint();
 })();

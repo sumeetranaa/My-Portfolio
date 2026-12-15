@@ -146,3 +146,6 @@ body:not(.meadow) .meadow-grade,.meadow-postermode .meadow-grade{display:none}
 @media (prefers-reduced-motion:reduce){.snd.on .snd-b .w2{animation:none}}
 
 .meadow-postermode .meadow-rain,.meadow-postermode .snd{display:none!important}
+
+/* plain-text Contact: on hover it becomes the blue pill with white text */
+.meadow .nav-links a.bt:hover,.meadow .nav-links a.bt:focus-visible{background:#2F5BFF!important;color:#fff!important}
