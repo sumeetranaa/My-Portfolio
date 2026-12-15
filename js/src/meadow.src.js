@@ -2,10 +2,10 @@
 // Preview build. Variant via ?g=1 (noon) | 2 (golden hour) | 3 (dusk).
 import * as THREE from 'three';
 
-(function () {
+function meadowInit() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
-  const g = (location.search.match(/[?&]g=(\d)/) || [])[1] || '1';
+  const g = (location.search.match(/[?&]g=(\d)/) || [])[1] || '7';
   const body = document.body;
   body.classList.add('meadow', 'meadow-g' + g);
   const posterMode = /[?&]poster\b/.test(location.search); if (posterMode) body.classList.add('meadow-postermode');
@@ -242,12 +242,21 @@ import * as THREE from 'three';
     return y;
   }
   const CREST_Z = -12;
+  // fast height lookup: H is costly, so sample it once on a grid over the grass area and interpolate
+  const HG = (() => {
+    const X0 = -42, X1 = 42, Z0 = -62, Z1 = 72, st = 0.3, nx = Math.ceil((X1 - X0) / st) + 1, nz = Math.ceil((Z1 - Z0) / st) + 1, a = new Float32Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) a[j * nx + i] = H(X0 + i * st, Z0 + j * st);
+    const f = (x, z) => { const fx = (x - X0) / st, fz = (z - Z0) / st; if (fx < 0 || fz < 0 || fx >= nx - 1 || fz >= nz - 1) return H(x, z);
+      const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * nx + i; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + nx] * (1 - u) + a[k + nx + 1] * u) * v; };
+    f.inside = (x, z) => x > X0 + 2 && x < X1 - 2 && z > Z0 + 2 && z < Z1 - 2;
+    return f;
+  })();
   // shading helpers shared by ground + grass: exaggerated normal (reads the hill form) and curvature AO
   const G_NK = 3.2;
   function gInfo(x, z, out, o) {
-    const e = 0.35, dx = (H(x + e, z) - H(x - e, z)) / (2 * e), dz = (H(x, z + e) - H(x, z - e)) / (2 * e);
+    const e = 0.35, dx = (HG(x + e, z) - HG(x - e, z)) / (2 * e), dz = (HG(x, z + e) - HG(x, z - e)) / (2 * e);
     let nx = -dx * G_NK, ny = 1, nz = -dz * G_NK; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
-    const k = 1.8, h0 = H(x, z), lap = (H(x + k, z) + H(x - k, z) + H(x, z + k) + H(x, z - k) - 4 * h0) / (k * k);
+    const k = 1.8, h0 = HG(x, z), lap = (HG(x + k, z) + HG(x - k, z) + HG(x, z + k) + HG(x, z - k) - 4 * h0) / (k * k);
     const ao = Math.min(1.25, Math.max(0.55, 1 - lap * 3.2));
     out[o] = nx; out[o + 1] = ny; out[o + 2] = nz; out[o + 3] = ao;
   }
@@ -277,8 +286,11 @@ import * as THREE from 'three';
   const groundGeo = new THREE.PlaneGeometry(260, 260, 260, 260);
   groundGeo.rotateX(-Math.PI / 2); groundGeo.translate(0, 0, -5);
   { const pa = groundGeo.attributes.position, gi = new Float32Array(pa.count * 4);
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); pa.setY(i, H(x, z)); gInfo(x, z, gi, i * 4); }
-    groundGeo.setAttribute('aG', new THREE.BufferAttribute(gi, 4)); groundGeo.computeVertexNormals(); }
+    const far = [];
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); if (HG.inside(x, z)) { pa.setY(i, HG(x, z)); gInfo(x, z, gi, i * 4); } else { pa.setY(i, H(x, z)); far.push(i); } }
+    groundGeo.computeVertexNormals(); const nr = groundGeo.attributes.normal;
+    for (const i of far) { let nx = nr.getX(i) * G_NK, ny = nr.getY(i), nz = nr.getZ(i) * G_NK; const l = Math.hypot(nx, ny, nz); gi[i * 4] = nx / l; gi[i * 4 + 1] = ny / l; gi[i * 4 + 2] = nz / l; gi[i * 4 + 3] = 1; }
+    groundGeo.setAttribute('aG', new THREE.BufferAttribute(gi, 4)); }
   const groundMat = new THREE.ShaderMaterial({
     uniforms: { ...fogU, uBase: { value: C(P.gBase) }, uMidC: { value: C(P.gMid) }, uTip: { value: C(P.gTip) }, uSun: { value: sunDir }, uKey: { value: gKey }, uSunCol: { value: C(P.sunCol) }, uHemi: { value: C(P.hemiSky) }, uGround: { value: C(P.ground) } },
     vertexShader: `attribute vec4 aG; varying vec3 vW; varying vec4 vG; varying float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vG=aG; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
@@ -457,7 +469,7 @@ import * as THREE from 'three';
       const d = D0 * Math.pow(D1 / D0, u); // distance from the camera plane (z=13)
       const z = 13 - d;
       const x = (R() * 2 - 1) * (ht * d + 1.7);
-      off[i * 3] = x; off[i * 3 + 1] = H(x, z); off[i * 3 + 2] = z;
+      off[i * 3] = x; off[i * 3 + 1] = HG(x, z); off[i * 3 + 2] = z;
       gInfo(x, z, gin, i * 4);
       const tall = 0.72 + 0.6 * fb(x * 0.45 + 11, z * 0.45 + 3); // taller / shorter clumps
       const sc = 1.05 - 0.55 * THREE.MathUtils.smoothstep(d, 3, 17) + 0.004 * d;
@@ -686,7 +698,7 @@ import * as THREE from 'three';
     lastScroll = scrollY; body.classList.toggle('meadow-scrolled', scrollY > vh * 0.25); body.classList.toggle('meadow-solid', scrollY > vh * 0.42);
     if (!reduce || introT < 1) requestAnimationFrame(frame); else running = false;
   }
-  kick();
+  if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(kick, kick); else kick();
 
 
   // ---------- cards: gentle 3D tilt toward the cursor ----------
@@ -704,4 +716,7 @@ import * as THREE from 'three';
     });
   }
   body.classList.add('meadow-ready');
-})();
+}
+// build the scene after the page has painted and its own scripts have run, so nothing waits on it
+function meadowGo() { (window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(meadowInit, { timeout: 300 }); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', meadowGo); else meadowGo();
