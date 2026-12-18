@@ -1,0 +1,20 @@
+/* AI word + craft letters: a gradient that keeps flowing (preview: pick with ?ai=1..5) */
+html[data-ai="1"]{--aif:linear-gradient(100deg,#3B4BFF 0%,#7A4DFF 25%,#C05CFF 50%,#6D5CFF 75%,#3B4BFF 100%);--aid:8s}
+html[data-ai="2"]{--aif:linear-gradient(100deg,#2F5BFF 0%,#2FA8F5 26%,#8B5CF6 58%,#5A6CFF 80%,#2F5BFF 100%);--aid:9s}
+html[data-ai="3"]{--aif:linear-gradient(100deg,#6D4CFF 0%,#2F5BFF 28%,#18C7A4 52%,#4F7BFF 76%,#6D4CFF 100%);--aid:10s}
+html[data-ai="4"]{--aif:linear-gradient(105deg,transparent 0 40%,rgba(255,255,255,.9) 50%,transparent 60% 100%),linear-gradient(100deg,#4A3CFF 0%,#7A4DFF 33%,#A24BF0 66%,#4A3CFF 100%);--aid:6s;--ais:300% 100%,200% 100%;--ain:aiflow2}
+html[data-ai="5"]{--aif:linear-gradient(100deg,#4F6BFF 0%,#A25CFF 33%,#FF6ACB 62%,#6A5BFF 85%,#4F6BFF 100%);--aid:4.5s}
+html[data-ai]{--ain:aiflow;--ais:200% 100%}
+html[data-ai="4"]{--ain:aiflow2}
+html[data-ai] .hl-ai,html[data-ai] .cp-L .g{background-image:var(--aif);background-size:var(--ais);background-repeat:repeat-x;animation:var(--ain) var(--aid) linear infinite}
+html[data-ai].cp-js .hl-pen .hpl{background-image:var(--aif);background-size:var(--ais);background-repeat:repeat-x;animation:var(--ain) var(--aid) linear infinite calc(var(--k,0)*-.45s),hplfly 1.2s cubic-bezier(.3,.55,.25,1) .14s both}
+html[data-ai].cp-js .hl-pen .hpl:nth-of-type(2){--k:1}html[data-ai].cp-js .hl-pen .hpl:nth-of-type(3){--k:2}html[data-ai].cp-js .hl-pen .hpl:nth-of-type(4){--k:3}html[data-ai].cp-js .hl-pen .hpl:nth-of-type(5){--k:4}
+@keyframes aiflow{from{background-position:0% 50%}to{background-position:200% 50%}}
+@keyframes aiflow2{from{background-position:0% 50%,0% 50%}to{background-position:150% 50%,200% 50%}}
+@media (prefers-reduced-motion:reduce){html[data-ai] .hl-ai,html[data-ai] .cp-L .g{animation-duration:40s}}
+/* preview picker */
+.aipick{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:4px;align-items:center;max-width:calc(100vw - 84px);overflow-x:auto;padding:5px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);box-shadow:0 8px 24px -12px rgba(12,20,60,.35);font:500 12px/1 'Geist Mono',ui-monospace,monospace}
+.aipick b{font-weight:500;color:#4A5468;padding:0 8px 0 10px;white-space:nowrap}
+.aipick button{all:unset;cursor:pointer;white-space:nowrap;padding:8px 11px;border-radius:999px;color:#0B0D12}
+.aipick button:hover{background:rgba(255,255,255,.7)}
+.aipick button[aria-pressed=true]{background:#0B0D12;color:#fff}
